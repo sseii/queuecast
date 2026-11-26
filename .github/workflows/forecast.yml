@@ -1,0 +1,118 @@
+# 예보 자동 갱신 (이슈 #5, README "갱신 정책")
+# 한국시간 05:30·17:30 전체 갱신, 08:30·11:30·14:30·20:30 은 오늘 공연이 있을 때만 기상 갱신.
+# 수동 실행: Actions → forecast → Run workflow (mode 선택)
+name: forecast
+
+on:
+  schedule:
+    - cron: "30 20,23,2,5,8,11 * * *"   # UTC = 한국시간 05:30·08:30·11:30·14:30·17:30·20:30
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 갱신 모드
+        type: choice
+        options: [full, weather-only]
+        default: full
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: forecast
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    outputs:
+      engine: ${{ steps.engine.outcome }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 의존성 설치
+        run: pip install -r engine/requirements.txt
+
+      - name: 모드 결정
+        id: mode
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_MODE: ${{ inputs.mode }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            mode="${INPUT_MODE:-full}"
+          else
+            # 예약 실행은 지연될 수 있어 시간대로 판단: 05:00~07:59, 17:00~19:59 면 전체 갱신
+            h=$((10#$(TZ=Asia/Seoul date +%H)))
+            if { [ "$h" -ge 5 ] && [ "$h" -le 7 ]; } || { [ "$h" -ge 17 ] && [ "$h" -le 19 ]; }; then
+              mode=full
+            else
+              mode=weather-only
+            fi
+          fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "한국시간 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M'), 모드 $mode"
+
+      - name: 엔진 실행
+        id: engine
+        continue-on-error: true          # 실패해도 stale 표시된 파일을 커밋·배포한 뒤 마지막 job에서 실패 처리
+        working-directory: engine
+        env:
+          DATAGOKR_KEY: ${{ secrets.DATAGOKR_KEY }}
+          KOPIS_KEY: ${{ secrets.KOPIS_KEY }}
+          MODE: ${{ steps.mode.outputs.mode }}
+        run: |
+          if [ "$MODE" = "weather-only" ]; then
+            python forecast.py --weather-only
+          else
+            python forecast.py
+          fi
+
+      - name: forecast.json 커밋
+        if: always()
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          FILE=web/public/data/forecast.json
+          if [ -z "$(git status --porcelain -- "$FILE")" ]; then
+            echo "forecast.json 변경 없음"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$FILE"
+          git commit -m "chore(data): forecast.json 자동 갱신 [$(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M') KST]"
+          if ! git push origin "HEAD:$BRANCH"; then
+            # 그사이 다른 커밋이 올라온 경우. 봇 커밋은 forecast.json 하나라 rebase해도 안전
+            git pull --rebase origin "$BRANCH"
+            git push origin "HEAD:$BRANCH"
+          fi
+
+  deploy:
+    needs: update
+    if: always()
+    uses: ./.github/workflows/deploy.yml
+    with:
+      ref: ${{ github.ref_name }}        # 방금 올린 자동 갱신 커밋까지 포함해 빌드
+
+  result:
+    needs: [update, deploy]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: 엔진 결과 확인
+        env:
+          ENGINE: ${{ needs.update.outputs.engine }}
+          UPDATE: ${{ needs.update.result }}
+          DEPLOY: ${{ needs.deploy.result }}
+        run: |
+          echo "엔진: ${ENGINE:-실행 안 됨} / 갱신 job: $UPDATE / 배포: $DEPLOY"
+          if [ "$ENGINE" != "success" ] || [ "$UPDATE" != "success" ]; then
+            echo "::error::예보 갱신 실패. 직전 forecast.json을 stale로 유지했습니다. 엔진 실행 로그를 확인하세요."
+            exit 1
+          fi
