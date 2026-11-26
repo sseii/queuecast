@@ -76,6 +76,8 @@ set DATAGOKR_KEY=본인_공공데이터포털_키
 set KOPIS_KEY=본인_KOPIS_키
 python forecast.py
 ```
+- 오늘 공연만 기상 갱신 (KOPIS 호출 없음): `python forecast.py --weather-only`
+- 자동 갱신 수동 실행: GitHub → Actions → forecast → Run workflow (mode: full / weather-only)
 
 ## 데이터 이용 조건 (꼭 지킬 것)
 
