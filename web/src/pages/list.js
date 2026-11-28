@@ -39,6 +39,7 @@ export async function renderList(app, mode, listView = "fan") {
       <div class="intro2-text">
         <h1>${t(`intro.title.${mode}`).replace("\n", "<br>")}</h1>
         <p class="intro2-sub">${t(`list.sub.${mode}`)}</p>
+        ${mode === "forecast" ? `<a class="case-link" href="#/replay/${encodeURIComponent("replay-2025-07-26_2025-07-26")}">${icon.thermo(16)}${t("case.link")}</a>` : ""}
         ${data ? `<div class="intro-meta">${updatedLine(data)}${counts.map((c) => `<span class="count-pill"><i class="dot lv-dot-${c.lv}"></i>${levelName(c.lv)} ${c.n}</span>`).join("")}</div>` : ""}
       </div>
       <form class="search" role="search" data-search-form>
@@ -67,7 +68,7 @@ export async function renderList(app, mode, listView = "fan") {
         <a href="${base}" class="${listView === "fan" ? "active" : ""}">${icon.queue(18)}${t("view.list.fan")}</a>
         <a href="${opsHref}" class="${listView === "org" ? "active" : ""}">${icon.medical(18)}${t("view.list.org")}</a>
       </nav>
-      ${listView === "org" && data ? briefing(shows) : `<p class="section-lead">${t(`list.lead.${mode}`)}</p>`}
+      ${listView === "org" && data ? briefing(shows, mode) : `<p class="section-lead">${t(`list.lead.${mode}`)}</p>`}
       ${
         !data
           ? `<div class="empty"><p><b>${t(`list.loading.${mode}`)}</b></p>
@@ -82,7 +83,7 @@ export async function renderList(app, mode, listView = "fan") {
     </section>
 
     ${data && shows.length ? timelineBand(shows, mode, listView) : ""}
-    ${data ? venueSection(shows) : ""}
+    ${data ? venueSection(shows, mode) : ""}
   `;
 
   bindGroupCards(app);
@@ -148,9 +149,9 @@ function timelineBand(shows, mode, listView) {
       <div class="wrap tl-inner">
         <div class="tl-head">
           <p class="tl-kicker">${t("tl.band.kicker")}</p>
-          <h2>${t("tl.band.title")}</h2>
+          <h2>${t(mode === "replay" ? "tl.band.title.replay" : "tl.band.title")}</h2>
         </div>
-        ${month ? `<div class="tl-month"><small>${t("tl.band.this")}</small><b>${t("tl.band.month", { m: month })}</b></div>` : ""}
+        ${month && mode !== "replay" ? `<div class="tl-month"><small>${t("tl.band.this")}</small><b>${t("tl.band.month", { m: month })}</b></div>` : ""}
         <ol class="tl-days">
           ${days
             .map((d) => {
@@ -176,7 +177,7 @@ function timelineBand(shows, mode, listView) {
 }
 
 // 공연장 안내: 객석 수(대기 규모), 이번 예보 기간 공연 수·가장 높은 단계·만차 예상
-function venueSection(shows) {
+function venueSection(shows, mode) {
   return `
     <section class="venues" id="sec-venues">
       <h2 class="center-title">${t("venue.title")}</h2>
@@ -191,11 +192,11 @@ function venueSection(shows) {
             <h3>${esc(venueName(v.key))}</h3>
             <p class="venue-seats">${t("venue.seats", { n: v.seats.toLocaleString("en-US") })} · ${t(`scale.${sc}`)}</p>
             <dl>
-              <div><dt>${t("venue.shows")}</dt><dd>${list.length ? t("brief.n", { n: list.length }) : "—"}</dd></div>
+              <div><dt>${t(mode === "replay" ? "venue.shows.replay" : "venue.shows")}</dt><dd>${list.length ? t("brief.n", { n: list.length }) : "—"}</dd></div>
               <div><dt>${t("venue.top")}</dt><dd>${top ? `<i class="dot lv-dot-${top}"></i>${levelName(top)}` : "—"}</dd></div>
               <div><dt>${t("brief.parking")}</dt><dd>${!list.length ? "—" : eta ?? t("venue.transit")}</dd></div>
             </dl>
-            ${list.length ? `<button type="button" class="venue-btn" data-venue-filter="${esc(v.key.toLowerCase())}">${t("venue.go")}</button>` : `<p class="fine">${t("venue.none")}</p>`}
+            ${list.length ? `<button type="button" class="venue-btn" data-venue-filter="${esc(v.key.toLowerCase())}">${t("venue.go")}</button>` : `<p class="fine">${t(mode === "replay" ? "venue.none.replay" : "venue.none")}</p>`}
           </article>`;
         }).join("")}
       </div>
@@ -204,7 +205,7 @@ function venueSection(shows) {
 }
 
 // 운영 브리핑: 예보 기간 안 회차 기준으로 주의 이상·대규모·만차 예상을 한 줄로
-function briefing(shows) {
+function briefing(shows, mode) {
   const rated = shows.filter((s) => levelOf(s) !== "pending");
   const risk = rated.filter((s) => LEVELS[levelOf(s)].rank >= 1).length;
   const large = shows.filter((s) => scaleOf(s) === "large").length;
@@ -215,9 +216,9 @@ function briefing(shows) {
   const park = wk ? t("brief.park.wkend", { t: wk }) : wd ? t("brief.park.wkday", { t: wd }) : null;
   const tl = (label, value, hot) => `<div class="brief-tile ${hot ? "is-hot" : ""}"><span>${label}</span><b>${value}</b></div>`;
   return `
-    <section class="briefing" aria-label="${t("brief.title")}">
+    <section class="briefing" aria-label="${t(mode === "replay" ? "brief.title.replay" : "brief.title")}">
       <div class="brief-head">
-        <h3>${t("brief.title")}</h3>
+        <h3>${t(mode === "replay" ? "brief.title.replay" : "brief.title")}</h3>
         <p>${t("brief.line", { r: risk, l: large, p: park ? t("brief.park.line", { d: park }) : t("brief.park.none") })}</p>
       </div>
       <div class="brief-grid">

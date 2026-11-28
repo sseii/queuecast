@@ -718,6 +718,11 @@ body[data-theme=""] { --page: #ffffff; }
 #credit { color: #8d8e96; }
 .to-top { background: var(--ink); }
 
+/* 2025 사례 바로가기 · 실제 관객 */
+.case-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 8px 14px; border: 1px solid #1f2a5c; border-radius: 999px; color: #1f2a5c; font-weight: 700; font-size: 14px; text-decoration: none; }
+.case-link:hover, .case-link:focus-visible { background: #1f2a5c; color: #fff; }
+.countdown.is-past { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.cd-real { font-weight: 700; opacity: .85; }
 @media (max-width: 1000px) {
   .band-tiles { grid-template-columns: repeat(3, 118px); }
   .venue-grid { grid-template-columns: repeat(2, 1fr); }
