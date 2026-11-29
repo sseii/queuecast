@@ -10,6 +10,7 @@ import { facilitiesCard } from "../components/facilities.js";
 import { showCard } from "../components/showCard.js";
 import { art } from "../components/art.js";
 import { icon } from "../components/icons.js";
+import { queueRibbon } from "../components/ribbon.js";
 import { countdown, startCountdown, stopCountdown, timeline, packList, bindPack, shareButton, bindShare } from "../components/dayPlan.js";
 import { photosFor, photoImg } from "../photos.js";
 import { esc, dateParts, mood, round, fmtGenerated, levelName, venueName, themeOf, vtName, levelOf, showKey } from "../util.js";
@@ -116,6 +117,7 @@ function fanView(actions, show, mode, base) {
         ${countdown(show, mode)}
         ${mode === "replay" ? "" : shareButton()}
       </section>
+      ${queueRibbon(show)}
       <div class="plan-grid">
         <section class="block">
           <h2>${t("plan.title")}</h2>

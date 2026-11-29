@@ -721,6 +721,40 @@ body[data-theme=""] { --page: #ffffff; }
 /* 2025 사례 바로가기 */
 .case-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 8px 14px; border: 1px solid #1f2a5c; border-radius: 999px; color: #1f2a5c; font-weight: 700; font-size: 14px; text-decoration: none; }
 .case-link:hover, .case-link:focus-visible { background: #1f2a5c; color: #fff; }
+/* 줄 서는 시간 한눈에 (대기 리본) */
+.ribbon { --pin-h: 40px; }
+.rb-note { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 700; color: var(--sub); background: var(--tile); padding: 5px 12px; border-radius: 999px; }
+.rb-pins { position: relative; height: var(--pin-h); margin: 4px 0 6px; }
+.rb-pin { --c: var(--accent); position: absolute; left: var(--x); bottom: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; color: var(--c); }
+.rb-pin.is-right { transform: translateX(calc(-100% + 13px)); align-items: flex-end; }
+.rb-pin.is-left { transform: translateX(-13px); align-items: flex-start; }
+.rb-pin::after { content: ""; width: 2px; height: 8px; margin: 0 12px; background: var(--c); border-radius: 2px; }
+.rb-pin-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px 4px 4px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; white-space: nowrap; background: var(--paper); box-shadow: 0 0 0 1.5px currentColor inset; }
+.rb-pin-chip i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--c); }
+.rb-pin-chip b { color: var(--ink); font-size: 0.9rem; font-weight: 900; }
+.rb-pin.is-peak.lv-caution { --c: #e0a800; }
+.rb-pin.is-peak.lv-warning { --c: var(--warning); }
+.rb-pin.is-peak.lv-danger { --c: var(--danger); }
+.rb-track { display: flex; gap: 4px; padding: 5px; background: var(--tile); border-radius: 999px; }
+.rb-cell { position: relative; min-width: 0; height: 44px; display: flex; align-items: center; padding-left: 12px; border-radius: 10px; overflow: hidden; }
+.rb-cell:first-child { border-radius: 999px 10px 10px 999px; padding-left: 16px; }
+.rb-cell:last-child { border-radius: 10px 999px 999px 10px; }
+.rb-cell:only-child { border-radius: 999px; }
+.rb-cell em { position: relative; z-index: 1; font-style: normal; font-weight: 900; font-size: 0.92rem; color: #fff; white-space: nowrap; }
+.rb-cell.lv-dot-caution em { color: var(--ink); }
+.rb-cell.is-early { opacity: 0.38; }
+.rb-fade { position: absolute; left: 0; top: 0; bottom: 0; background: rgb(255 255 255 / 0.62); }
+.rb-axis { position: relative; display: flex; justify-content: space-between; margin-top: 10px; min-height: 40px; }
+.rb-axis > span { display: grid; grid-template-columns: auto auto; column-gap: 6px; align-items: center; }
+.rb-axis i { grid-row: span 2; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--tile); color: var(--sub); }
+.rb-axis .is-show i { background: var(--ink); color: #fff; }
+.rb-axis b { font-size: 0.92rem; font-weight: 900; line-height: 1.1; }
+.rb-axis small { font-size: 0.75rem; color: var(--sub); font-weight: 600; line-height: 1.1; }
+.rb-axis .is-show { direction: rtl; }
+.rb-axis .is-show > * { direction: ltr; }
+.rb-axis .rb-mid { position: absolute; left: var(--x); transform: translateX(-50%); }
+.rb-hint { margin: 12px 0 0; font-size: 0.86rem; color: var(--sub); }
+
 @media (max-width: 1000px) {
   .band-tiles { grid-template-columns: repeat(3, 118px); }
   .venue-grid { grid-template-columns: repeat(2, 1fr); }
@@ -758,4 +792,8 @@ body[data-theme=""] { --page: #ffffff; }
   .photo-band { order: 2; margin-top: 56px; }
   .timeline-band { order: 3; }
   .venues { order: 4; }
+  .rb-cell { padding-left: 8px; }
+  .rb-cell em { font-size: 0.74rem; }
+  .rb-pin-chip { padding-right: 9px; }
+  .rb-pin-label { display: none; }
 }
