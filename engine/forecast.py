@@ -28,6 +28,7 @@ LATE_ARRIVAL_MIN = 90                       # caution 이상이면 공연 시작
 VENUE_AUDIENCE = {"KSPO DOME": 15000, "핸드볼경기장": 6500, "올림픽홀": 3000, "우리금융아트홀": 1200, "기타": None}
 SCALE_LARGE, SCALE_MEDIUM = 10000, 5000     # 이상이면 large, medium, 그 아래 small
 KOPIS_GAP_S = 0.3                           # KOPIS 호출 사이 최소 간격(초)
+RETRY_WAITS_S = (2, 5, 10)                  # KOPIS 일시 오류 재시도 간격(초), 총 4번 시도
 PARK = "올림픽공원"
 MAIN_VENUES = ("KSPO DOME", "핸드볼경기장", "올림픽홀", "우리금융아트홀")
 MAX_FILL_GAP_H = 6                         # 보간할 때 앞뒤 값을 찾는 최대 거리 (단기예보 4일째는 3시간 간격)
@@ -299,15 +300,46 @@ def _log(msg):
     print(msg, file=sys.stderr)
 
 
-def _retry(fn, *args, tries=3, wait=1.0):
-    """KOPIS가 가끔 일시적으로 HTTP 400을 돌려줘서 몇 번 다시 시도한다."""
-    for i in range(tries):
+def _retry(fn, *args, waits=RETRY_WAITS_S):
+    """KOPIS가 가끔 일시적으로 HTTP 400을 돌려줘서, waits 간격으로 다시 시도한다 (총 len(waits)+1번)."""
+    for w in (*waits, None):
         try:
             return fn(*args)
         except ApiError:
-            if i == tries - 1:
+            if w is None:
                 raise
-            time.sleep(wait * (i + 1))
+            time.sleep(w)
+
+
+def _previous_shows(path):
+    """직전 forecast.json의 shows를 id별로. 없거나 깨졌으면 {}."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            shows = json.load(f).get("shows") or []
+    except (OSError, ValueError, AttributeError):
+        return {}
+    by_id = {}
+    for s in shows:
+        if s.get("id"):
+            by_id.setdefault(s["id"], []).append(s)
+    return by_id
+
+
+def detail_from_previous(listed, prev):
+    """상세조회 실패 시 직전 파일의 같은 공연으로 상세를 대신 만든다.
+    공연장·장르는 직전 값, 기간은 이번 목록 값, 공연시간 안내는 직전 날짜별 시작 시각을 요일별로 되살린다.
+    직전에 시작 시각이 있던 요일만 남으므로 새로 생긴 요일 회차는 다음 갱신에서 채워진다."""
+    if not prev:
+        return None
+    by_day = {}
+    for s in prev:
+        if s.get("start_time") and s.get("date"):
+            by_day.setdefault(WEEKDAYS[_d(s["date"]).weekday()], s["start_time"])
+    guide = ", ".join(f"{wd}요일({t})" for wd, t in sorted(by_day.items(), key=lambda x: WEEKDAYS.index(x[0])))
+    p = prev[0]
+    return {"id": listed.get("id"), "title": listed.get("title") or p.get("title"), "genre": p.get("genre"),
+            "venue": p.get("venue"), "facility": f"{PARK} ({p.get('venue')}, 직전 값)",
+            "from": listed.get("from"), "to": listed.get("to"), "time_guide": guide or None}
 
 
 _last_kopis_call = [0.0]
@@ -334,8 +366,9 @@ def keep_venue(detail):
     return in_park(detail) and detail.get("venue") in MAIN_VENUES
 
 
-def run():
+def run(prev_path=None):
     kopis.get = _kopis_get          # kopis.py는 그대로 두고 호출 간격만 감싼다
+    prev = _previous_shows(prev_path or os.path.normpath(OUT_PATH))
     now = now_kst()
     today = now.date()
     last = today + timedelta(days=DAYS_AHEAD)
@@ -346,12 +379,13 @@ def run():
     for s in shows:
         try:
             det = _retry(kopis.fetch_detail, s["id"])
-        except ApiError as e:
-            _log(f"  상세 건너뜀 {s['id']}: {e}")
-            continue
-        except Exception as e:          # 메시지에 URL이 섞일 수 있어 종류만 남긴다
-            _log(f"  상세 건너뜀 {s['id']}: {type(e).__name__}")
-            continue
+        except Exception as e:          # ApiError 외 예외는 메시지에 URL이 섞일 수 있어 종류만 남긴다
+            why = e if isinstance(e, ApiError) else type(e).__name__
+            det = detail_from_previous(s, prev.get(s["id"]))
+            if det is None:
+                _log(f"  상세 건너뜀 {s['id']}: {why} (직전 파일에도 없음)")
+                continue
+            _log(f"  상세 실패 {s['id']}: {why} → 직전 forecast.json 값으로 대체 ({det['time_guide']})")
         if not keep_venue(det):
             _log(f"  공연장 제외 {s['id']}: {det.get('facility')}")
             continue
@@ -446,7 +480,7 @@ def main(argv, out_path=None):
     path = out_path or os.path.normpath(OUT_PATH)
     weather_only = "--weather-only" in argv
     try:
-        data = run_weather_only(path) if weather_only else run()
+        data = run_weather_only(path) if weather_only else run(path)
     except Exception as e:               # ApiError·EngineError 메시지는 키·URL 없이 만든다. 그 밖의 예외는 종류만 남긴다
         _log(f"실패: {e if isinstance(e, (ApiError, EngineError)) else type(e).__name__}")
         if "--stdout" not in argv:
