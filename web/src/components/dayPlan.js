@@ -6,9 +6,7 @@ import { icon } from "./icons.js";
 // ── 카운트다운 ──
 export function countdown(show, mode) {
   if (mode === "replay") {
-    const n = show.actual_audience;
-    const real = typeof n === "number" ? `<span class="cd-real">${t("cd.actual", { n: n.toLocaleString(lang() === "en" ? "en-US" : "ko-KR") })}</span>` : "";
-    return `<div class="countdown is-past"><span>${t("cd.past")}</span>${real}</div>`;
+    return `<div class="countdown is-past"><span>${t("cd.past")}</span></div>`;
   }
   const unit = (u) => `<span class="cd-num" data-unit="${u}">-</span><span class="cd-unit">${t(`cd.${u}`)}</span>`;
   return `

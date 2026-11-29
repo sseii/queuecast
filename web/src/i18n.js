@@ -36,7 +36,6 @@ const T = {
   "list.lead.forecast": { ko: "티켓을 누르면 그날의 체감온도와 준비물이 펼쳐져요.", en: "Tap a ticket for the day's feels-like and what to bring." },
   "list.lead.replay": { ko: "실제 2025년 날씨로 다시 계산한 예보예요.", en: "Forecasts re-run on real 2025 weather." },
   "case.link": { ko: "2025년 7월 26일 사례 보기", en: "See the July 26, 2025 case" },
-  "cd.actual": { ko: "실제 관객 약 {n}명", en: "About {n} actually attended" },
   "quick.label": { ko: "바로가기", en: "Shortcuts" },
   "quick.shows": { ko: "공연 예보", en: "Show forecasts" },
   "quick.shows.sub": { ko: "공연 {n}개", en: "{n} shows" },
