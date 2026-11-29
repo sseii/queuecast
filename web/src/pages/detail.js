@@ -114,7 +114,7 @@ function fanView(actions, show, mode, base) {
   return `
       <section class="excite">
         ${countdown(show, mode)}
-        ${shareButton()}
+        ${mode === "replay" ? "" : shareButton()}
       </section>
       <div class="plan-grid">
         <section class="block">

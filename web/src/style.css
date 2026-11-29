@@ -718,6 +718,9 @@ body[data-theme=""] { --page: #ffffff; }
 #credit { color: #8d8e96; }
 .to-top { background: var(--ink); }
 
+/* 2025 사례 바로가기 */
+.case-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 8px 14px; border: 1px solid #1f2a5c; border-radius: 999px; color: #1f2a5c; font-weight: 700; font-size: 14px; text-decoration: none; }
+.case-link:hover, .case-link:focus-visible { background: #1f2a5c; color: #fff; }
 @media (max-width: 1000px) {
   .band-tiles { grid-template-columns: repeat(3, 118px); }
   .venue-grid { grid-template-columns: repeat(2, 1fr); }
@@ -742,4 +745,17 @@ body[data-theme=""] { --page: #ffffff; }
   .tl-days > li { padding: 0 0 24px 22px; }
   .tl-days > li::before { top: 4px; left: -7px; }
   .venue-grid { grid-template-columns: 1fr; }
+  /* 모바일 첫 화면에서 공연 티켓이 바로 보이게: 소개 줄이고, 티켓을 바로가기 사진 띠보다 위로 */
+  .menu-btn { margin-left: auto; }
+  #app:has(> .intro2) { display: flex; flex-direction: column; }
+  .intro2 { order: 0; padding: 22px 0 8px; gap: 14px; }
+  .intro2 h1 { font-size: 1.75rem; }
+  .intro2-sub { margin-top: 8px; font-size: 0.92rem; }
+  .intro2 .intro-meta { margin-top: 12px; }
+  .case-link { margin-top: 10px; }
+  .list-section { order: 1; padding-top: 20px; }
+  .list-section .center-title { font-size: 1.4rem; }
+  .photo-band { order: 2; margin-top: 56px; }
+  .timeline-band { order: 3; }
+  .venues { order: 4; }
 }

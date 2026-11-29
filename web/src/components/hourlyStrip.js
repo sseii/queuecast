@@ -1,5 +1,5 @@
 // 기다리는 시간 동안 시간별 체감온도 (날씨 앱처럼 세로 막대)
-import { esc, round, fmtFeel, levelName } from "../util.js";
+import { esc, round1, fmtFeel, levelName } from "../util.js";
 import { t } from "../i18n.js";
 
 export function hourlyStrip(show) {
@@ -20,7 +20,7 @@ export function hourlyStrip(show) {
         return `
       <div class="strip-col ${peak ? "is-peak" : ""}" role="listitem"
            aria-label="${esc(r.time)} ${t("th.feel")} ${r.feel}° ${levelName(r.level)}">
-        <span class="strip-temp">${round(r.feel)}°</span>
+        <span class="strip-temp">${round1(r.feel)}°</span>
         <span class="strip-bar-wrap"><span class="strip-bar lv-dot-${esc(r.level)}" style="height:${h(r.feel)}%"></span></span>
         <span class="strip-level lv-text-${esc(r.level)}">${levelName(r.level)}</span>
         <span class="strip-time">${esc(r.time)}</span>
