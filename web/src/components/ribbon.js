@@ -1,6 +1,8 @@
 // 줄 서는 시간 한눈에: 줄 시작부터 공연 시작까지를 한 줄 띠로.
-// 시간마다 단계 색과 체감온도, 위에는 '이때 도착'·'가장 더운(추운) 시간'.
-// 추천 도착 전 시간은 흐리게 — 미리 와서 줄 설 필요가 없는 시간.
+// - 맨 위에 '언제 줄 서면 좋은지'를 크게
+// - 띠 위 보라 괄호 = 줄 서기 추천 구간(추천 도착 ~ 공연 시작), 그 전은 흐리게
+// - 시간마다 단계 색과 체감온도, 가장 덥거나 추운 칸엔 온도계 표시
+// - 예보가 없는 시간은 회색 빈칸 (칸이 밀려 보이지 않게)
 import { esc, round1, levelName, levelOf } from "../util.js";
 import { t } from "../i18n.js";
 import { icon } from "./icons.js";
@@ -18,33 +20,36 @@ export function queueRibbon(show) {
   const s = min(a), e = min(b);
   if (e <= s) return "";
   const pct = (m) => Math.max(0, Math.min(100, ((m - s) / (e - s)) * 100));
-  const pos = (hhmm) => pct(min(hhmm));
 
-  // 시간별 칸: 정시부터 다음 정시(또는 공연 시작)까지
-  const cells = rows
-    .filter((r) => min(r.time) < e)
-    .map((r, i, arr) => {
+  // 시간별 값은 그 정시부터 한 시간을 대표한다. 비는 구간은 회색 칸으로 채운다.
+  const segs = [];
+  let cur = s;
+  rows
+    .slice()
+    .sort((x, y) => min(x.time) - min(y.time))
+    .forEach((r) => {
       const from = Math.max(s, min(r.time));
-      const to = Math.min(e, arr[i + 1] ? min(arr[i + 1].time) : min(r.time) + 60);
-      return { r, from, to };
-    })
-    .filter((c) => c.to > c.from);
+      const to = Math.min(e, min(r.time) + 60);
+      if (to <= from) return;
+      if (from > cur) segs.push({ from: cur, to: from, gap: true });
+      segs.push({ from, to, r });
+      cur = Math.max(cur, to);
+    });
+  if (cur < e) segs.push({ from: cur, to: e, gap: true });
 
-  const arrive = show.recommended_arrival && min(show.recommended_arrival) > s && min(show.recommended_arrival) < e ? show.recommended_arrival : null;
-  const peak = show.risk?.peak_time && level !== "safe" ? show.risk.peak_time : null;
+  const arriveRaw = show.recommended_arrival;
+  const arrive = arriveRaw && min(arriveRaw) >= s && min(arriveRaw) < e ? arriveRaw : a;
+  const arriveM = min(arrive);
+  const peakTime = show.risk?.peak_time && level !== "safe" ? show.risk.peak_time : null;
   const parking = show.parking_full_eta;
   const parkingBefore = parking && min(parking) <= s;
   const parkingInside = parking && !parkingBefore && min(parking) < e;
 
-  // 양 끝 가까이 있는 표시는 띠 밖으로 넘치지 않게 안쪽으로 붙인다
-  const pin = (time, ic, label, cls) => {
-    const x = pos(time);
-    const edge = x > 78 ? "is-right" : x < 22 ? "is-left" : "";
-    return `
-    <span class="rb-pin ${cls} ${edge}" style="--x:${x}%">
-      <span class="rb-pin-chip"><i>${icon[ic](14)}</i><b>${esc(time)}</b><span class="rb-pin-label">${label}</span></span>
-    </span>`;
-  };
+  // 추천 구간 괄호: 왼쪽 끝 위치에 따라 이름표를 안쪽으로 붙인다
+  const zl = pct(arriveM);
+  const edge = zl > 45 ? "is-right" : "";
+  const headKey = level === "safe" ? "rb.head.safe" : "rb.head";
+  const subKey = level === "safe" ? "rb.sub.safe" : "rb.sub";
 
   return `
   <section class="block ribbon-block">
@@ -52,29 +57,31 @@ export function queueRibbon(show) {
       <h2>${t("rb.title")}</h2>
       ${parkingBefore ? `<span class="rb-note">${icon.parking(14)}${t("rb.parking.before", { t: esc(parking) })}</span>` : ""}
     </div>
+    <p class="rb-head"><i>${icon.walk(18)}</i><span><b>${t(headKey, { t: esc(arrive) })}</b><small>${t(subKey, { t: esc(arrive) })}</small></span></p>
     <div class="ribbon">
-      <div class="rb-pins">
-        ${arrive ? pin(arrive, "walk", t("rb.arrive"), "is-pick") : ""}
-        ${peak ? pin(peak, "thermo", t(show.season === "summer" ? "rb.hot" : "rb.cold"), `is-peak lv-${esc(level)}`) : ""}
+      <div class="rb-zone ${edge}" style="--l:${zl}%">
+        <span class="rb-zone-chip">${t("rb.zone")} <b>${esc(arrive)}~${esc(b)}</b></span>
       </div>
-      <div class="rb-track" role="img" aria-label="${t("rb.aria", { a: esc(a), b: esc(b), arr: esc(arrive ?? "-") })}">
-        ${cells
-          .map((c) => {
-            const early = arrive && c.to <= min(arrive);
-            const half = arrive && !early && c.from < min(arrive);
-            return `<span class="rb-cell lv-dot-${esc(c.r.level)} ${early ? "is-early" : ""}" style="flex:${c.to - c.from}"
-              title="${esc(c.r.time)} ${round1(c.r.feel)}° ${levelName(c.r.level)}">
-              ${half ? `<span class="rb-fade" style="width:${((min(arrive) - c.from) / (c.to - c.from)) * 100}%"></span>` : ""}
-              <em>${round1(c.r.feel)}°</em></span>`;
+      <div class="rb-track" role="img" aria-label="${t("rb.aria", { a: esc(a), b: esc(b), arr: esc(arrive) })}">
+        ${segs
+          .map((g) => {
+            const early = g.to <= arriveM;
+            const half = !early && g.from < arriveM;
+            const fade = half ? `<span class="rb-fade" style="width:${((arriveM - g.from) / (g.to - g.from)) * 100}%"></span>` : "";
+            if (g.gap) return `<span class="rb-cell is-gap ${early ? "is-early" : ""}" style="flex:${g.to - g.from}" title="${t("rb.gap")}">${fade}<em>${t("rb.gap")}</em></span>`;
+            const peak = peakTime && g.r.time === peakTime;
+            return `<span class="rb-cell lv-dot-${esc(g.r.level)} ${early ? "is-early" : ""} ${peak ? "is-peak" : ""}" style="flex:${g.to - g.from}"
+              title="${esc(g.r.time)} ${round1(g.r.feel)}° ${levelName(g.r.level)}">${fade}
+              <em>${peak ? icon.thermo(14) : ""}${round1(g.r.feel)}°</em></span>`;
           })
           .join("")}
       </div>
       <div class="rb-axis">
         <span class="rb-end is-start"><i>${icon.queue(14)}</i><b>${esc(a)}</b><small>${t("rb.queue")}</small></span>
-        ${parkingInside ? `<span class="rb-mid" style="--x:${pos(parking)}%"><i>${icon.parking(14)}</i><b>${esc(parking)}</b><small>${t("rb.parking")}</small></span>` : ""}
+        ${parkingInside ? `<span class="rb-mid" style="--x:${pct(min(parking))}%"><i>${icon.parking(14)}</i><b>${esc(parking)}</b><small>${t("rb.parking")}</small></span>` : ""}
         <span class="rb-end is-show"><i>${icon.spark(14)}</i><b>${esc(b)}</b><small>${t("rb.show")}</small></span>
       </div>
-      ${arrive ? `<p class="rb-hint">${t("rb.hint", { t: esc(arrive) })}</p>` : ""}
+      ${peakTime ? `<p class="rb-hint">${icon.thermo(14)} ${t(show.season === "summer" ? "rb.peak.hot" : "rb.peak.cold", { t: esc(peakTime), f: round1(show.risk.peak_feel) })}</p>` : ""}
     </div>
   </section>`;
 }
