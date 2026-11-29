@@ -3,7 +3,7 @@
   "weather_base": "2026-11-29T14:00:00+09:00",
   "weather_source": "기상청 단기예보 (격자 nx=62, ny=126 송파구)",
   "show_source": "KOPIS 공연목록",
-  "stale": false,
+  "stale": true,
   "shows": [
     {
       "id": "PF293285",
