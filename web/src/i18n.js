@@ -260,7 +260,7 @@ const T = {
 
   // 편의시설
   "fac.title": { ko: "가까운 편의시설", en: "Nearby facilities" },
-  "fac.note": { ko: "{v}에서 직선거리예요. 누르면 지도가 열려요.", en: "Straight-line distance from {v}. Tap to open the map." },
+  "fac.note": { ko: "{v}에서 직선거리예요. 누르면 지도가 열려요. 출처: 공공데이터포털 국민체육진흥공단 올림픽공원 편의시설 정보(2021년 조사 기준)", en: "Straight-line distance from {v}. Tap to open the map. Source: data.go.kr, KSPO Olympic Park facilities (2021 survey)" },
   "fac.none": { ko: "근처에 없어요", en: "None nearby" },
   "fac.more": { ko: "외 {n}곳", en: "+{n} more" },
   "fac.실내 쉼터": { ko: "실내 쉼터", en: "Indoor shelter" },
