@@ -2,6 +2,7 @@
 
   python forecast.py            web/public/data/forecast.json 에 저장
   python forecast.py --stdout   화면에만 출력
+  python forecast.py --weather-only   기존 forecast.json에서 오늘 공연만 기상 갱신 (KOPIS 호출 없음)
 
 엔진은 숫자와 단계만 쓴다. 문구는 web/public/data/actions.json 에만 둔다.
 """
@@ -27,6 +28,7 @@ LATE_ARRIVAL_MIN = 90                       # caution 이상이면 공연 시작
 VENUE_AUDIENCE = {"KSPO DOME": 15000, "핸드볼경기장": 6500, "올림픽홀": 3000, "우리금융아트홀": 1200, "기타": None}
 SCALE_LARGE, SCALE_MEDIUM = 10000, 5000     # 이상이면 large, medium, 그 아래 small
 KOPIS_GAP_S = 0.3                           # KOPIS 호출 사이 최소 간격(초)
+RETRY_WAITS_S = (2, 5, 10)                  # KOPIS 일시 오류 재시도 간격(초), 총 4번 시도
 PARK = "올림픽공원"
 MAIN_VENUES = ("KSPO DOME", "핸드볼경기장", "올림픽홀", "우리금융아트홀")
 MAX_FILL_GAP_H = 6                         # 보간할 때 앞뒤 값을 찾는 최대 거리 (단기예보 4일째는 3시간 간격)
@@ -277,12 +279,24 @@ def _dates(detail, today, last):
         d += timedelta(days=1)
 
 
+def is_past(show, now):
+    """시작 시각이 지난 공연(date + start_time <= now). 시작 시각을 모르면 날짜가 오늘 이전일 때만 지난 것으로 본다."""
+    d = show.get("date")
+    if not d:
+        return False
+    st = show.get("start_time")
+    if st:
+        return datetime.combine(_d(d), datetime.strptime(st, "%H:%M").time(), KST) <= now
+    return _d(d) < now.date()
+
+
 def build(details, weather, now, weather_base):
     """API를 부르지 않는 순수 함수. weather는 kma.to_hourly 형식."""
     today = now.date()
     last = today + timedelta(days=DAYS_AHEAD)
     shows = [build_show(det, d, weather or {}) for det in details for d in _dates(det, today, last)
              if not (parsable(det.get("time_guide")) and start_time(det.get("time_guide"), d) is None)]
+    shows = [s for s in shows if not is_past(s, now)]
     shows.sort(key=lambda s: (s["date"], s["start_time"] or "99:99", s["id"] or ""))
     return {"generated_at": now.replace(microsecond=0).isoformat(), "weather_base": weather_base,
             "weather_source": WEATHER_SOURCE, "show_source": SHOW_SOURCE, "stale": False, "shows": shows}
@@ -298,15 +312,46 @@ def _log(msg):
     print(msg, file=sys.stderr)
 
 
-def _retry(fn, *args, tries=3, wait=1.0):
-    """KOPIS가 가끔 일시적으로 HTTP 400을 돌려줘서 몇 번 다시 시도한다."""
-    for i in range(tries):
+def _retry(fn, *args, waits=RETRY_WAITS_S):
+    """KOPIS가 가끔 일시적으로 HTTP 400을 돌려줘서, waits 간격으로 다시 시도한다 (총 len(waits)+1번)."""
+    for w in (*waits, None):
         try:
             return fn(*args)
         except ApiError:
-            if i == tries - 1:
+            if w is None:
                 raise
-            time.sleep(wait * (i + 1))
+            time.sleep(w)
+
+
+def _previous_shows(path):
+    """직전 forecast.json의 shows를 id별로. 없거나 깨졌으면 {}."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            shows = json.load(f).get("shows") or []
+    except (OSError, ValueError, AttributeError):
+        return {}
+    by_id = {}
+    for s in shows:
+        if s.get("id"):
+            by_id.setdefault(s["id"], []).append(s)
+    return by_id
+
+
+def detail_from_previous(listed, prev):
+    """상세조회 실패 시 직전 파일의 같은 공연으로 상세를 대신 만든다.
+    공연장·장르는 직전 값, 기간은 이번 목록 값, 공연시간 안내는 직전 날짜별 시작 시각을 요일별로 되살린다.
+    직전에 시작 시각이 있던 요일만 남으므로 새로 생긴 요일 회차는 다음 갱신에서 채워진다."""
+    if not prev:
+        return None
+    by_day = {}
+    for s in prev:
+        if s.get("start_time") and s.get("date"):
+            by_day.setdefault(WEEKDAYS[_d(s["date"]).weekday()], s["start_time"])
+    guide = ", ".join(f"{wd}요일({t})" for wd, t in sorted(by_day.items(), key=lambda x: WEEKDAYS.index(x[0])))
+    p = prev[0]
+    return {"id": listed.get("id"), "title": listed.get("title") or p.get("title"), "genre": p.get("genre"),
+            "venue": p.get("venue"), "facility": f"{PARK} ({p.get('venue')}, 직전 값)",
+            "from": listed.get("from"), "to": listed.get("to"), "time_guide": guide or None}
 
 
 _last_kopis_call = [0.0]
@@ -333,8 +378,9 @@ def keep_venue(detail):
     return in_park(detail) and detail.get("venue") in MAIN_VENUES
 
 
-def run():
+def run(prev_path=None):
     kopis.get = _kopis_get          # kopis.py는 그대로 두고 호출 간격만 감싼다
+    prev = _previous_shows(prev_path or os.path.normpath(OUT_PATH))
     now = now_kst()
     today = now.date()
     last = today + timedelta(days=DAYS_AHEAD)
@@ -345,22 +391,85 @@ def run():
     for s in shows:
         try:
             det = _retry(kopis.fetch_detail, s["id"])
-        except ApiError as e:
-            _log(f"  상세 건너뜀 {s['id']}: {e}")
-            continue
-        except Exception as e:          # 메시지에 URL이 섞일 수 있어 종류만 남긴다
-            _log(f"  상세 건너뜀 {s['id']}: {type(e).__name__}")
-            continue
+        except Exception as e:          # ApiError 외 예외는 메시지에 URL이 섞일 수 있어 종류만 남긴다
+            why = e if isinstance(e, ApiError) else type(e).__name__
+            det = detail_from_previous(s, prev.get(s["id"]))
+            if det is None:
+                _log(f"  상세 건너뜀 {s['id']}: {why} (직전 파일에도 없음)")
+                continue
+            _log(f"  상세 실패 {s['id']}: {why} → 직전 forecast.json 값으로 대체 ({det['time_guide']})")
         if not keep_venue(det):
             _log(f"  공연장 제외 {s['id']}: {det.get('facility')}")
             continue
         details.append(det)
-    w = kma.fetch_hourly()          # 실패하면 main에서 직전 파일을 stale로 남긴다
-    weather = w["hourly"]
+    weather, weather_base = _fetch_weather()    # 실패하면 main에서 직전 파일을 stale로 남긴다
+    return build(details, weather, now, weather_base)
+
+
+def _fetch_weather():
+    w = kma.fetch_hourly()
     b = w["base_date"] + w["base_time"]
     weather_base = f"{b[:4]}-{b[4:6]}-{b[6:8]}T{b[8:10]}:{b[10:12]}:00+09:00"
     _log(f"기상청 단기예보: 발표 {weather_base}")
-    return build(details, weather, now, weather_base)
+    return w["hourly"], weather_base
+
+
+class EngineError(Exception):
+    """엔진 자체 오류 (키·URL이 없는 메시지만 쓴다)."""
+
+
+WEATHER_FIELDS = ("forecast_available", "data_status", "exposed_people", "risk", "hourly", "recommended_arrival")
+
+
+def refresh_weather(existing, weather, now, weather_base):
+    """--weather-only: 기존 forecast.json에서 오늘 공연만 기상값으로 다시 계산 (순수 함수)."""
+    today = now.date().isoformat()
+    data = json.loads(json.dumps(existing))       # 원본은 건드리지 않는다
+    data["shows"] = [s for s in data.get("shows", []) if not is_past(s, now)]
+    for s in data["shows"]:
+        if s.get("date") != today:
+            continue
+        st = s.get("start_time")
+        wd = WEEKDAYS[_d(today).weekday()]
+        detail = {"id": s.get("id"), "title": s.get("title"), "genre": s.get("genre"), "venue": s.get("venue"),
+                  "from": today, "to": today, "time_guide": f"{wd}요일({st})" if st else None}
+        # 새 발표에는 이미 지난 시각이 없으므로, 기존 파일의 기상청 값(보간 안 한 행)을 깔고 새 값으로 덮는다
+        old = {h["time"]: {"temp": h.get("temp"), "humidity": h.get("humidity"), "wind": h.get("wind")}
+               for h in s.get("hourly") or [] if not h.get("filled")}
+        merged = dict(weather or {})
+        merged[today] = {**old, **(merged.get(today) or {})}
+        new = build_show(detail, today, merged)
+        for k in WEATHER_FIELDS:
+            s[k] = new[k]
+    data.update(generated_at=now.replace(microsecond=0).isoformat(), weather_base=weather_base, stale=False)
+    return data
+
+
+def run_weather_only(path):
+    """오늘 공연만 기상 갱신. KOPIS는 부르지 않는다.
+    시작 시각이 지난 공연은 뺀다. 오늘 남은 공연이 없으면 뺀 상태로만 저장하고(기상청 호출 없음),
+    뺄 것도 없으면 None (파일 그대로)."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            existing = json.load(f)
+    except (OSError, ValueError):
+        raise EngineError("기존 forecast.json이 없거나 읽을 수 없어 기상 갱신을 할 수 없음") from None
+    now = now_kst()
+    today = now.date().isoformat()
+    shows = existing.get("shows", [])
+    remaining = [s for s in shows if not is_past(s, now)]
+    removed = len(shows) - len(remaining)
+    todays = [s for s in remaining if s.get("date") == today]
+    if not todays:
+        if not removed:
+            return None
+        _log(f"오늘 남은 공연 없음, 시작 시각이 지난 공연 {removed}건만 제외해 저장")
+        return dict(existing, shows=remaining, generated_at=now.replace(microsecond=0).isoformat())
+    if removed:
+        _log(f"시작 시각이 지난 공연 {removed}건 제외")
+    _log(f"기상 갱신: 오늘({today}) 공연 {len(todays)}건")
+    weather, weather_base = _fetch_weather()
+    return refresh_weather(existing, weather, now, weather_base)
 
 
 def write_json(path, data):
@@ -392,16 +501,20 @@ def mark_stale(path):
 
 def main(argv, out_path=None):
     path = out_path or os.path.normpath(OUT_PATH)
+    weather_only = "--weather-only" in argv
     try:
-        data = run()
-    except Exception as e:               # ApiError 메시지는 키·URL 없이 만든다. 그 밖의 예외는 종류만 남긴다
-        _log(f"실패: {e if isinstance(e, ApiError) else type(e).__name__}")
+        data = run_weather_only(path) if weather_only else run(path)
+    except Exception as e:               # ApiError·EngineError 메시지는 키·URL 없이 만든다. 그 밖의 예외는 종류만 남긴다
+        _log(f"실패: {e if isinstance(e, (ApiError, EngineError)) else type(e).__name__}")
         if "--stdout" not in argv:
             if mark_stale(path):
                 _log("직전 forecast.json 유지, stale=true로 표시")
             else:
                 _log("기존 forecast.json이 없어 아무것도 쓰지 않음")
         return 1
+    if data is None:
+        _log("오늘 공연 없음 (forecast.json 그대로)")
+        return 0
     if "--stdout" in argv:
         sys.stdout.reconfigure(errors="replace")
         print(json.dumps(data, ensure_ascii=False, indent=2))

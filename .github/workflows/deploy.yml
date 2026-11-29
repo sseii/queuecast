@@ -1,10 +1,17 @@
 # main 브랜치에 push 되면 web 폴더를 빌드해서 GitHub Pages 로 배포한다.
+# forecast.yml 자동 갱신 뒤에도 workflow_call 로 불린다 (GITHUB_TOKEN push로는 push 트리거가 돌지 않음).
 name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: 체크아웃할 브랜치 (비우면 실행 시점 커밋). 자동 갱신 커밋을 포함하려고 forecast.yml이 넘긴다
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -23,6 +30,8 @@ jobs:
         working-directory: web
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: 20
