@@ -154,6 +154,13 @@ export function dateParts(ymd, l = lang()) {
   return { md: `${m}.${d}`, wd: (l === "en" ? WEEK_EN : WEEK_KO)[w] };
 }
 
+// 소수점 한 자리 (시간별 막대용): 34.6, −16.3
+export function round1(n) {
+  if (n == null) return "–";
+  const r = Number(n).toFixed(1);
+  return r.startsWith("-") ? `−${r.slice(1)}` : r;
+}
+
 export function round(n) {
   if (n == null) return "–";
   const r = Math.round(Number(n));

@@ -73,6 +73,10 @@ const T = {
   "venue.none": { ko: "예보 기간에 공연이 없어요", en: "No shows in this window" },
   "venue.note": { ko: "객석 수는 공연장 기본 객석 기준이고, 대기 규모(대·중·소)를 정하는 데 써요.", en: "Seat counts are the venues' standard capacity, used to set crowd size." },
   "nav.ops": { ko: "공단·주최사", en: "Organizers" },
+  "partner.kma": { ko: "기상청", en: "Korea Meteorological Administration" },
+  "partner.kopis": { ko: "KOPIS", en: "KOPIS" },
+  "partner.kspo": { ko: "국민체육진흥공단", en: "Korea Sports Promotion Foundation" },
+  "partner.kspoco": { ko: "한국체육산업개발", en: "KSPO&CO" },
   "footer.partners": { ko: "데이터 제공", en: "Data from" },
 
   // 서비스 소개
@@ -109,7 +113,7 @@ const T = {
   "data.kma.p": { ko: "공공데이터포털, 송파구 격자(62, 126)의 기온·습도·풍속", en: "data.go.kr, temperature, humidity and wind for Songpa (62, 126)" },
   "data.kopis": { ko: "공연예술통합전산망(KOPIS)", en: "KOPIS performing arts database" },
   "data.kopis.p": { ko: "올림픽공원 공연 목록·상세(공연장, 시작 시각, 장르)", en: "Olympic Park show list and details" },
-  "data.kspo": { ko: "국민체육진흥공단·한국체육산업개발 공공데이터", en: "KSPO public data" },
+  "data.kspo": { ko: "국민체육진흥공단·한국체육산업개발 공공데이터", en: "Korea Sports Promotion Foundation & KSPO&CO public data" },
   "data.kspo.p": { ko: "올림픽공원 편의시설 정보, 주차 자료로 만든 공연장별 만차 예상 시각", en: "Olympic Park facilities; parking-full times by venue" },
   "data.photo": { ko: "사진", en: "Photos" },
   "data.photo.p": { ko: "Pexels 무료 사진 (pexels.com/license)", en: "Pexels free photos (pexels.com/license)" },
@@ -122,7 +126,7 @@ const T = {
   "ge": { ko: "이상", en: "or above" },
   "le": { ko: "이하", en: "or below" },
   "nav.lang": { ko: "English", en: "한국어" },
-  "footer": { ko: "2026 한국체육산업개발(주) 공공데이터 활용 경진대회 출품작 · 팀 33℃ · 사진 Pexels", en: "Entry for the 2026 KSPO Public Data Contest · Team 33℃ · Photos: Pexels" },
+  "footer": { ko: "2026 한국체육산업개발(주) 공공데이터 활용 경진대회 출품작 · 팀 33℃ · 사진 Pexels", en: "Entry for the 2026 KSPO&CO Public Data Contest · Team 33℃ · Photos: Pexels" },
 
   // 목록
   "list.title.forecast": { ko: "어떤 공연 보러 가요?", en: "Which show are you going to?" },
