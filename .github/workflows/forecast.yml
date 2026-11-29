@@ -28,12 +28,14 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       engine: ${{ steps.engine.outcome }}
+      pushed: ${{ steps.commit.outputs.pushed }}
+      sha: ${{ steps.commit.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.11"          # 기획서 표 2 기준
 
       - name: 의존성 설치
         run: pip install -r engine/requirements.txt
@@ -74,6 +76,7 @@ jobs:
           fi
 
       - name: forecast.json 커밋
+        id: commit
         if: always()
         env:
           BRANCH: ${{ github.ref_name }}
@@ -92,13 +95,16 @@ jobs:
             git pull --rebase origin "$BRANCH"
             git push origin "HEAD:$BRANCH"
           fi
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   deploy:
     needs: update
-    if: always()
+    # 커밋·push가 실제로 됐을 때만 배포 (엔진 실패 → stale 커밋 → 배포 흐름 포함)
+    if: always() && needs.update.outputs.pushed == 'true'
     uses: ./.github/workflows/deploy.yml
     with:
-      ref: ${{ github.ref_name }}        # 방금 올린 자동 갱신 커밋까지 포함해 빌드
+      ref: ${{ needs.update.outputs.sha }}   # 방금 push한 자동 갱신 커밋 그대로 빌드
 
   result:
     needs: [update, deploy]
@@ -111,8 +117,12 @@ jobs:
           UPDATE: ${{ needs.update.result }}
           DEPLOY: ${{ needs.deploy.result }}
         run: |
-          echo "엔진: ${ENGINE:-실행 안 됨} / 갱신 job: $UPDATE / 배포: $DEPLOY"
+          echo "엔진: ${ENGINE:-실행 안 됨} / 갱신 job: $UPDATE / 배포: $DEPLOY (skipped = 변경 없음)"
           if [ "$ENGINE" != "success" ] || [ "$UPDATE" != "success" ]; then
             echo "::error::예보 갱신 실패. 직전 forecast.json을 stale로 유지했습니다. 엔진 실행 로그를 확인하세요."
+            exit 1
+          fi
+          if [ "$DEPLOY" = "failure" ] || [ "$DEPLOY" = "cancelled" ]; then
+            echo "::error::GitHub Pages 배포 실패. deploy job 로그를 확인하세요."
             exit 1
           fi
