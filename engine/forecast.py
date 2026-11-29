@@ -279,12 +279,24 @@ def _dates(detail, today, last):
         d += timedelta(days=1)
 
 
+def is_past(show, now):
+    """시작 시각이 지난 공연(date + start_time <= now). 시작 시각을 모르면 날짜가 오늘 이전일 때만 지난 것으로 본다."""
+    d = show.get("date")
+    if not d:
+        return False
+    st = show.get("start_time")
+    if st:
+        return datetime.combine(_d(d), datetime.strptime(st, "%H:%M").time(), KST) <= now
+    return _d(d) < now.date()
+
+
 def build(details, weather, now, weather_base):
     """API를 부르지 않는 순수 함수. weather는 kma.to_hourly 형식."""
     today = now.date()
     last = today + timedelta(days=DAYS_AHEAD)
     shows = [build_show(det, d, weather or {}) for det in details for d in _dates(det, today, last)
              if not (parsable(det.get("time_guide")) and start_time(det.get("time_guide"), d) is None)]
+    shows = [s for s in shows if not is_past(s, now)]
     shows.sort(key=lambda s: (s["date"], s["start_time"] or "99:99", s["id"] or ""))
     return {"generated_at": now.replace(microsecond=0).isoformat(), "weather_base": weather_base,
             "weather_source": WEATHER_SOURCE, "show_source": SHOW_SOURCE, "stale": False, "shows": shows}
@@ -413,7 +425,8 @@ def refresh_weather(existing, weather, now, weather_base):
     """--weather-only: 기존 forecast.json에서 오늘 공연만 기상값으로 다시 계산 (순수 함수)."""
     today = now.date().isoformat()
     data = json.loads(json.dumps(existing))       # 원본은 건드리지 않는다
-    for s in data.get("shows", []):
+    data["shows"] = [s for s in data.get("shows", []) if not is_past(s, now)]
+    for s in data["shows"]:
         if s.get("date") != today:
             continue
         st = s.get("start_time")
@@ -433,7 +446,9 @@ def refresh_weather(existing, weather, now, weather_base):
 
 
 def run_weather_only(path):
-    """오늘 공연만 기상 갱신. KOPIS는 부르지 않는다. 오늘 공연이 없으면 None."""
+    """오늘 공연만 기상 갱신. KOPIS는 부르지 않는다.
+    시작 시각이 지난 공연은 뺀다. 오늘 남은 공연이 없으면 뺀 상태로만 저장하고(기상청 호출 없음),
+    뺄 것도 없으면 None (파일 그대로)."""
     try:
         with open(path, encoding="utf-8") as f:
             existing = json.load(f)
@@ -441,9 +456,17 @@ def run_weather_only(path):
         raise EngineError("기존 forecast.json이 없거나 읽을 수 없어 기상 갱신을 할 수 없음") from None
     now = now_kst()
     today = now.date().isoformat()
-    todays = [s for s in existing.get("shows", []) if s.get("date") == today]
+    shows = existing.get("shows", [])
+    remaining = [s for s in shows if not is_past(s, now)]
+    removed = len(shows) - len(remaining)
+    todays = [s for s in remaining if s.get("date") == today]
     if not todays:
-        return None
+        if not removed:
+            return None
+        _log(f"오늘 남은 공연 없음, 시작 시각이 지난 공연 {removed}건만 제외해 저장")
+        return dict(existing, shows=remaining, generated_at=now.replace(microsecond=0).isoformat())
+    if removed:
+        _log(f"시작 시각이 지난 공연 {removed}건 제외")
     _log(f"기상 갱신: 오늘({today}) 공연 {len(todays)}건")
     weather, weather_base = _fetch_weather()
     return refresh_weather(existing, weather, now, weather_base)
