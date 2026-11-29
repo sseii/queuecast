@@ -385,6 +385,65 @@ class WeatherOnlyTest(unittest.TestCase):
         self.assertIn("기존 forecast.json", log)
 
 
+class DetailFallbackTest(unittest.TestCase):
+    """KOPIS 상세조회가 실패하면 직전 forecast.json의 같은 공연으로 대신한다."""
+    NOW = datetime(2026, 11, 29, 15, 30, tzinfo=KST)                  # 일요일
+    LISTED = {"id": "PF293285", "title": "최현우 30주년 기념 공연: LEGACY", "from": "2026-11-20", "to": "2026-12-31",
+              "facility": "올림픽공원"}
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.path = os.path.join(self.dir.name, "forecast.json")
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def write_prev(self):
+        details = [{"id": "PF293285", "title": "최현우 30주년 기념 공연: LEGACY", "genre": "서커스/마술",
+                    "venue": "우리금융아트홀", "from": "2026-11-20", "to": "2026-12-31",
+                    "time_guide": "수요일(19:30), 일요일(14:00)"}]
+        prev = forecast.build(details, {}, datetime(2026, 11, 29, 5, 30, tzinfo=KST), None)
+        with open(self.path, "w", encoding="utf-8") as f:
+            json.dump(prev, f, ensure_ascii=False)
+        return prev
+
+    def run_engine(self):
+        kma_result = {"base_date": "20261129", "base_time": "1400", "hourly": {}}
+        with mock.patch.object(forecast.kopis, "fetch_list", return_value=[dict(self.LISTED)]), \
+                mock.patch.object(forecast.kopis, "fetch_detail", side_effect=ApiError("KOPIS 공연상세 HTTP 400")) as fd, \
+                mock.patch.object(forecast.kma, "fetch_hourly", return_value=kma_result), \
+                mock.patch.object(forecast, "now_kst", return_value=self.NOW), \
+                mock.patch.object(forecast.time, "sleep"), \
+                mock.patch("sys.stderr", io.StringIO()) as err:
+            data = forecast.run(self.path)
+        return data, fd, err.getvalue()
+
+    def test_uses_previous_on_failure(self):
+        prev = self.write_prev()
+        data, fd, log = self.run_engine()
+        self.assertEqual(fd.call_count, 4)                               # 2·5·10초 간격으로 총 4번 시도
+        self.assertEqual([(s["date"], s["start_time"]) for s in data["shows"]],
+                         [("2026-11-29", "14:00"), ("2026-12-02", "19:30")])
+        s = data["shows"][0]
+        self.assertEqual((s["venue"], s["genre"], s["expected_audience"]), ("우리금융아트홀", "서커스/마술", 1200))
+        self.assertEqual(s["facilities"], prev["shows"][0]["facilities"])
+        self.assertIn("직전 forecast.json 값으로 대체", log)
+
+    def test_skip_when_no_previous(self):
+        data, _, log = self.run_engine()
+        self.assertEqual(data["shows"], [])
+        self.assertIn("직전 파일에도 없음", log)
+
+    def test_detail_from_previous_guide(self):
+        prev = [{"id": "X", "date": "2026-12-02", "start_time": "19:30", "venue": "올림픽홀", "genre": "대중음악"},
+                {"id": "X", "date": "2026-11-29", "start_time": "14:00", "venue": "올림픽홀", "genre": "대중음악"},
+                {"id": "X", "date": "2026-11-30", "start_time": None, "venue": "올림픽홀", "genre": "대중음악"}]
+        det = forecast.detail_from_previous({"id": "X", "from": "2026-11-29", "to": "2026-12-02"}, prev)
+        self.assertEqual(det["time_guide"], "수요일(19:30), 일요일(14:00)")
+        self.assertTrue(forecast.keep_venue(det))
+        self.assertIsNone(forecast.detail_from_previous({"id": "X"}, None))
+
+
 class BuildTest(unittest.TestCase):
     def test_no_weather(self):
         s = build_one("2026-12-05", GUIDE, {}, "올림픽공원 (올림픽홀)")
