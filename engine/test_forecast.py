@@ -300,6 +300,91 @@ class StaleTest(unittest.TestCase):
         self.assertEqual(self.read()["shows"], [])
 
 
+class WeatherOnlyTest(unittest.TestCase):
+    """--weather-only: 오늘 공연만 기상 갱신, KOPIS 호출 없음."""
+    TODAY, TOMORROW = "2026-11-28", "2026-11-29"            # 토, 일
+    NOW = datetime(2026, 11, 28, 14, 30, tzinfo=KST)
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.path = os.path.join(self.dir.name, "forecast.json")
+        details = [{"id": "T", "venue": "KSPO DOME", "from": self.TODAY, "to": self.TOMORROW,
+                    "time_guide": "토요일(18:00), 일요일(17:00)"}]
+        old_weather = {self.TODAY: {f"{h:02d}:00": w(5.0) for h in range(14, 19)},
+                       self.TOMORROW: {f"{h:02d}:00": w(4.0) for h in range(13, 18)}}
+        old_now = datetime(2026, 11, 28, 5, 30, tzinfo=KST)
+        self.old = forecast.build(details, old_weather, old_now, "2026-11-28T05:00:00+09:00")
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def write(self, data):
+        with open(self.path, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False)
+
+    def read(self):
+        with open(self.path, encoding="utf-8") as f:
+            return json.load(f)
+
+    def run_main(self, kma_result=None, kma_error=None, now=None):
+        fetch = mock.Mock(side_effect=kma_error, return_value=kma_result)
+        no_kopis = mock.Mock(side_effect=AssertionError("KOPIS 호출 금지"))
+        with mock.patch.object(forecast.kma, "fetch_hourly", fetch), \
+                mock.patch.object(forecast.kopis, "fetch_list", no_kopis), \
+                mock.patch.object(forecast.kopis, "fetch_detail", no_kopis), \
+                mock.patch.object(forecast, "now_kst", return_value=now or self.NOW), \
+                mock.patch("sys.stderr", io.StringIO()) as err:
+            code = forecast.main(["--weather-only"], out_path=self.path)
+        return code, fetch, no_kopis, err.getvalue()
+
+    def test_refresh_today_only(self):
+        self.write(self.old)
+        # 14:00 발표라 15시부터만 있음, 기온이 확 내려감
+        kma_result = {"base_date": "20261128", "base_time": "1400",
+                      "hourly": {self.TODAY: {f"{h:02d}:00": w(-12.0, 50.0, 6.0) for h in range(15, 19)}}}
+        code, fetch, no_kopis, _ = self.run_main(kma_result)
+        self.assertEqual(code, 0)
+        fetch.assert_called_once()
+        no_kopis.assert_not_called()
+        new = self.read()
+        self.assertEqual(new["weather_base"], "2026-11-28T14:00:00+09:00")
+        self.assertEqual(new["generated_at"], "2026-11-28T14:30:00+09:00")
+        self.assertFalse(new["stale"])
+        today, tomorrow = new["shows"]
+        self.assertEqual(today["hourly"][0]["temp"], 5.0)            # 지난 14시는 기존 값 유지
+        self.assertEqual(today["hourly"][1]["temp"], -12.0)          # 15시부터 새 값
+        self.assertEqual(today["risk"]["level"], "caution")
+        self.assertEqual(today["recommended_arrival"], "16:30")
+        self.assertEqual(today["exposed_people"], 15000)
+        self.assertEqual(today["data_status"], "ok")
+        self.assertEqual(today["facilities"], self.old["shows"][0]["facilities"])   # 기상 외 필드는 그대로
+        self.assertEqual(tomorrow, self.old["shows"][1])                            # 내일 공연은 손대지 않음
+
+    def test_no_show_today(self):
+        self.write(self.old)
+        before = os.stat(self.path).st_mtime_ns, self.read()
+        code, fetch, no_kopis, log = self.run_main(now=datetime(2026, 11, 27, 14, 30, tzinfo=KST))
+        self.assertEqual(code, 0)
+        fetch.assert_not_called()
+        no_kopis.assert_not_called()
+        self.assertIn("오늘 공연 없음", log)
+        self.assertEqual((os.stat(self.path).st_mtime_ns, self.read()), before)
+
+    def test_kma_failure_marks_stale(self):
+        self.write(self.old)
+        code, _, no_kopis, _ = self.run_main(kma_error=ApiError("기상청 단기예보 22 LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR"))
+        self.assertEqual(code, 1)
+        no_kopis.assert_not_called()
+        self.assertEqual(self.read(), dict(self.old, stale=True))
+
+    def test_no_existing_file(self):
+        code, fetch, _, log = self.run_main()
+        self.assertEqual(code, 1)
+        fetch.assert_not_called()
+        self.assertEqual(os.listdir(self.dir.name), [])
+        self.assertIn("기존 forecast.json", log)
+
+
 class BuildTest(unittest.TestCase):
     def test_no_weather(self):
         s = build_one("2026-12-05", GUIDE, {}, "올림픽공원 (올림픽홀)")

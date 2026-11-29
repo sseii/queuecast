@@ -2,6 +2,7 @@
 
   python forecast.py            web/public/data/forecast.json 에 저장
   python forecast.py --stdout   화면에만 출력
+  python forecast.py --weather-only   기존 forecast.json에서 오늘 공연만 기상 갱신 (KOPIS 호출 없음)
 
 엔진은 숫자와 단계만 쓴다. 문구는 web/public/data/actions.json 에만 둔다.
 """
@@ -355,12 +356,63 @@ def run():
             _log(f"  공연장 제외 {s['id']}: {det.get('facility')}")
             continue
         details.append(det)
-    w = kma.fetch_hourly()          # 실패하면 main에서 직전 파일을 stale로 남긴다
-    weather = w["hourly"]
+    weather, weather_base = _fetch_weather()    # 실패하면 main에서 직전 파일을 stale로 남긴다
+    return build(details, weather, now, weather_base)
+
+
+def _fetch_weather():
+    w = kma.fetch_hourly()
     b = w["base_date"] + w["base_time"]
     weather_base = f"{b[:4]}-{b[4:6]}-{b[6:8]}T{b[8:10]}:{b[10:12]}:00+09:00"
     _log(f"기상청 단기예보: 발표 {weather_base}")
-    return build(details, weather, now, weather_base)
+    return w["hourly"], weather_base
+
+
+class EngineError(Exception):
+    """엔진 자체 오류 (키·URL이 없는 메시지만 쓴다)."""
+
+
+WEATHER_FIELDS = ("forecast_available", "data_status", "exposed_people", "risk", "hourly", "recommended_arrival")
+
+
+def refresh_weather(existing, weather, now, weather_base):
+    """--weather-only: 기존 forecast.json에서 오늘 공연만 기상값으로 다시 계산 (순수 함수)."""
+    today = now.date().isoformat()
+    data = json.loads(json.dumps(existing))       # 원본은 건드리지 않는다
+    for s in data.get("shows", []):
+        if s.get("date") != today:
+            continue
+        st = s.get("start_time")
+        wd = WEEKDAYS[_d(today).weekday()]
+        detail = {"id": s.get("id"), "title": s.get("title"), "genre": s.get("genre"), "venue": s.get("venue"),
+                  "from": today, "to": today, "time_guide": f"{wd}요일({st})" if st else None}
+        # 새 발표에는 이미 지난 시각이 없으므로, 기존 파일의 기상청 값(보간 안 한 행)을 깔고 새 값으로 덮는다
+        old = {h["time"]: {"temp": h.get("temp"), "humidity": h.get("humidity"), "wind": h.get("wind")}
+               for h in s.get("hourly") or [] if not h.get("filled")}
+        merged = dict(weather or {})
+        merged[today] = {**old, **(merged.get(today) or {})}
+        new = build_show(detail, today, merged)
+        for k in WEATHER_FIELDS:
+            s[k] = new[k]
+    data.update(generated_at=now.replace(microsecond=0).isoformat(), weather_base=weather_base, stale=False)
+    return data
+
+
+def run_weather_only(path):
+    """오늘 공연만 기상 갱신. KOPIS는 부르지 않는다. 오늘 공연이 없으면 None."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            existing = json.load(f)
+    except (OSError, ValueError):
+        raise EngineError("기존 forecast.json이 없거나 읽을 수 없어 기상 갱신을 할 수 없음") from None
+    now = now_kst()
+    today = now.date().isoformat()
+    todays = [s for s in existing.get("shows", []) if s.get("date") == today]
+    if not todays:
+        return None
+    _log(f"기상 갱신: 오늘({today}) 공연 {len(todays)}건")
+    weather, weather_base = _fetch_weather()
+    return refresh_weather(existing, weather, now, weather_base)
 
 
 def write_json(path, data):
@@ -392,16 +444,20 @@ def mark_stale(path):
 
 def main(argv, out_path=None):
     path = out_path or os.path.normpath(OUT_PATH)
+    weather_only = "--weather-only" in argv
     try:
-        data = run()
-    except Exception as e:               # ApiError 메시지는 키·URL 없이 만든다. 그 밖의 예외는 종류만 남긴다
-        _log(f"실패: {e if isinstance(e, ApiError) else type(e).__name__}")
+        data = run_weather_only(path) if weather_only else run()
+    except Exception as e:               # ApiError·EngineError 메시지는 키·URL 없이 만든다. 그 밖의 예외는 종류만 남긴다
+        _log(f"실패: {e if isinstance(e, (ApiError, EngineError)) else type(e).__name__}")
         if "--stdout" not in argv:
             if mark_stale(path):
                 _log("직전 forecast.json 유지, stale=true로 표시")
             else:
                 _log("기존 forecast.json이 없어 아무것도 쓰지 않음")
         return 1
+    if data is None:
+        _log("오늘 공연 없음 (forecast.json 그대로)")
+        return 0
     if "--stdout" in argv:
         sys.stdout.reconfigure(errors="replace")
         print(json.dumps(data, ensure_ascii=False, indent=2))
