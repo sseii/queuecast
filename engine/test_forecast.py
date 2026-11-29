@@ -387,7 +387,7 @@ class WeatherOnlyTest(unittest.TestCase):
 
 class DetailFallbackTest(unittest.TestCase):
     """KOPIS 상세조회가 실패하면 직전 forecast.json의 같은 공연으로 대신한다."""
-    NOW = datetime(2026, 11, 29, 15, 30, tzinfo=KST)                  # 일요일
+    NOW = datetime(2026, 11, 29, 11, 30, tzinfo=KST)                  # 일요일, 14:00 회차 시작 전
     LISTED = {"id": "PF293285", "title": "최현우 30주년 기념 공연: LEGACY", "from": "2026-11-20", "to": "2026-12-31",
               "facility": "올림픽공원"}
 
@@ -442,6 +442,84 @@ class DetailFallbackTest(unittest.TestCase):
         self.assertEqual(det["time_guide"], "수요일(19:30), 일요일(14:00)")
         self.assertTrue(forecast.keep_venue(det))
         self.assertIsNone(forecast.detail_from_previous({"id": "X"}, None))
+
+
+class PastShowTest(unittest.TestCase):
+    """시작 시각이 지난 공연은 shows에서 뺀다 (#37)."""
+    DAY = "2026-11-29"                                                  # 일요일
+    DETAILS = [{"id": "M", "venue": "우리금융아트홀", "from": "2026-11-29", "to": "2026-12-02",
+                "time_guide": "수요일(19:30), 일요일(14:00)"}]
+
+    def shows_at(self, h, m):
+        now = datetime(2026, 11, 29, h, m, tzinfo=KST)
+        return [(s["date"], s["start_time"]) for s in forecast.build(self.DETAILS, {}, now, None)["shows"]]
+
+    def test_one_minute_before_included(self):
+        self.assertIn((self.DAY, "14:00"), self.shows_at(13, 59))
+
+    def test_at_or_after_start_excluded(self):
+        self.assertEqual(self.shows_at(14, 0), [("2026-12-02", "19:30")])
+        self.assertEqual(self.shows_at(15, 43), [("2026-12-02", "19:30")])
+
+    def test_is_past_null_start(self):
+        now = datetime(2026, 11, 29, 15, 0, tzinfo=KST)
+        self.assertFalse(forecast.is_past({"date": "2026-11-29", "start_time": None}, now))   # 오늘은 남김
+        self.assertTrue(forecast.is_past({"date": "2026-11-28", "start_time": None}, now))    # 어제는 제외
+        self.assertFalse(forecast.is_past({"date": "2026-11-29", "start_time": "15:01"}, now))
+        self.assertTrue(forecast.is_past({"date": "2026-11-29", "start_time": "15:00"}, now))
+
+    def test_unparsable_today_kept(self):
+        now = datetime(2026, 11, 29, 23, 0, tzinfo=KST)
+        details = [{"id": "U", "venue": "올림픽홀", "from": "2026-11-29", "to": "2026-11-29", "time_guide": "추후 공지"}]
+        self.assertEqual([s["id"] for s in forecast.build(details, {}, now, None)["shows"]], ["U"])
+
+    def test_replay_not_affected(self):
+        import replay
+        data = replay.build(replay.read_csv(), datetime(2026, 11, 29, 15, 0, tzinfo=KST))
+        self.assertEqual([s["date"] for s in data["shows"]], ["2025-02-07", "2025-07-26"])
+
+
+class WeatherOnlyPastTest(unittest.TestCase):
+    """--weather-only도 지난 공연을 뺀다."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.path = os.path.join(self.dir.name, "forecast.json")
+        details = [{"id": "M", "venue": "우리금융아트홀", "from": "2026-11-29", "to": "2026-12-02",
+                    "time_guide": "수요일(19:30), 일요일(14:00)"},
+                   {"id": "K", "venue": "KSPO DOME", "from": "2026-11-29", "to": "2026-11-29",
+                    "time_guide": "일요일(17:00)"}]
+        old = forecast.build(details, {}, datetime(2026, 11, 29, 5, 30, tzinfo=KST), "2026-11-29T05:00:00+09:00")
+        with open(self.path, "w", encoding="utf-8") as f:
+            json.dump(old, f, ensure_ascii=False)
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def run_at(self, h, m):
+        kma_result = {"base_date": "20261129", "base_time": "1400", "hourly": {}}
+        with mock.patch.object(forecast.kma, "fetch_hourly", return_value=kma_result) as fetch, \
+                mock.patch.object(forecast, "now_kst", return_value=datetime(2026, 11, 29, h, m, tzinfo=KST)), \
+                mock.patch("sys.stderr", io.StringIO()):
+            code = forecast.main(["--weather-only"], out_path=self.path)
+        with open(self.path, encoding="utf-8") as f:
+            return code, fetch, json.load(f)
+
+    def test_drops_past_and_refreshes_remaining(self):
+        code, fetch, data = self.run_at(14, 30)                         # 14:00 회차는 지남, 17:00은 남음
+        self.assertEqual(code, 0)
+        fetch.assert_called_once()
+        self.assertEqual([(s["id"], s["date"], s["start_time"]) for s in data["shows"]],
+                         [("K", "2026-11-29", "17:00"), ("M", "2026-12-02", "19:30")])
+        self.assertEqual(data["weather_base"], "2026-11-29T14:00:00+09:00")
+
+    def test_no_today_left_saves_without_weather(self):
+        code, fetch, data = self.run_at(17, 30)                         # 오늘 회차 모두 시작함
+        self.assertEqual(code, 0)
+        fetch.assert_not_called()
+        self.assertEqual([(s["id"], s["date"]) for s in data["shows"]], [("M", "2026-12-02")])
+        self.assertEqual(data["weather_base"], "2026-11-29T05:00:00+09:00")   # 예보는 그대로
+        self.assertEqual(data["generated_at"], "2026-11-29T17:30:00+09:00")
 
 
 class BuildTest(unittest.TestCase):
