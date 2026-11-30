@@ -444,6 +444,85 @@ class DetailFallbackTest(unittest.TestCase):
         self.assertIsNone(forecast.detail_from_previous({"id": "X"}, None))
 
 
+class ListFallbackTest(unittest.TestCase):
+    """KOPIS 목록 조회가 실패하면 직전 forecast.json의 공연 목록으로 기상만 다시 계산 (#39)."""
+    NOW = datetime(2026, 11, 29, 15, 0, tzinfo=KST)
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.path = os.path.join(self.dir.name, "forecast.json")
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def write_prev(self, shows=True):
+        details = [{"id": "M", "title": "최현우", "genre": "서커스/마술", "venue": "우리금융아트홀",
+                    "from": "2026-11-29", "to": "2026-12-02", "time_guide": "수요일(19:30), 일요일(14:00)"},
+                   {"id": "K", "title": "조용필", "genre": "대중음악", "venue": "KSPO DOME",
+                    "from": "2026-11-29", "to": "2026-11-29", "time_guide": "일요일(17:00)"}]
+        prev = forecast.build(details if shows else [], {}, datetime(2026, 11, 29, 5, 30, tzinfo=KST),
+                              "2026-11-29T05:00:00+09:00")
+        prev["stale"] = True                          # 직전이 stale이었어도 이번에 기상을 받으면 false
+        with open(self.path, "w", encoding="utf-8") as f:
+            json.dump(prev, f, ensure_ascii=False)
+        return prev
+
+    def run_main(self, kma_error=None):
+        kma_result = {"base_date": "20261129", "base_time": "1400",
+                      "hourly": {"2026-11-29": {f"{h:02d}:00": w(-12.0, 50.0, 6.0) for h in range(13, 18)}}}
+        list_fail = mock.Mock(side_effect=ApiError("KOPIS 공연목록 연결 실패 (ConnectTimeout)"))
+        with mock.patch.object(forecast.kopis, "fetch_list", list_fail), \
+                mock.patch.object(forecast.kopis, "fetch_detail", side_effect=AssertionError("상세 호출 안 함")), \
+                mock.patch.object(forecast.kma, "fetch_hourly", side_effect=kma_error, return_value=kma_result), \
+                mock.patch.object(forecast, "now_kst", return_value=self.NOW), \
+                mock.patch.object(forecast.time, "sleep"), \
+                mock.patch("sys.stderr", io.StringIO()) as err:
+            code = forecast.main([], out_path=self.path)
+        data = None
+        if os.path.exists(self.path):
+            with open(self.path, encoding="utf-8") as f:
+                data = json.load(f)
+        return code, list_fail, data, err.getvalue()
+
+    def test_uses_previous_list(self):
+        self.write_prev()
+        code, list_fail, data, log = self.run_main()
+        self.assertEqual(code, 0)
+        self.assertEqual(list_fail.call_count, 4)                        # 2·5·10초 간격 4번 시도 후 대체
+        self.assertFalse(data["stale"])
+        self.assertEqual(data["weather_base"], "2026-11-29T14:00:00+09:00")
+        # 14:00 최현우는 시작 지남 → 제외, 17:00 조용필은 새 기상값으로 다시 계산
+        self.assertEqual([(s["id"], s["date"], s["start_time"]) for s in data["shows"]],
+                         [("K", "2026-11-29", "17:00"), ("M", "2026-12-02", "19:30")])
+        k = data["shows"][0]
+        self.assertEqual((k["venue"], k["genre"], k["risk"]["level"]), ("KSPO DOME", "대중음악", "caution"))
+        self.assertIn("직전 공연 목록 사용", log)
+
+    def test_kma_failure_still_stale(self):
+        prev = self.write_prev()
+        code, _, data, _ = self.run_main(kma_error=ApiError("기상청 단기예보 HTTP 500"))
+        self.assertEqual(code, 1)
+        self.assertEqual(data, prev)                                     # stale=true 그대로, 손대지 않음
+
+    def test_no_previous_shows_is_failure(self):
+        self.write_prev(shows=False)
+        code, _, data, log = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertTrue(data["stale"])
+        self.assertNotIn("직전 공연 목록 사용", log)
+
+    def test_no_previous_file_writes_nothing(self):
+        code, _, data, _ = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIsNone(data)
+
+    def test_kopis_timeout_tuple(self):
+        seen = {}
+        with mock.patch.object(forecast, "get", side_effect=lambda u, p, l, t: seen.setdefault("t", t)):
+            forecast._kopis_get("u", {}, "test")
+        self.assertEqual(seen["t"], (10, 30))
+
+
 class PastShowTest(unittest.TestCase):
     """시작 시각이 지난 공연은 shows에서 뺀다 (#37)."""
     DAY = "2026-11-29"                                                  # 일요일
