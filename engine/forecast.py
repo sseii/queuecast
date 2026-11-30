@@ -20,7 +20,8 @@ import kma
 import kopis
 from common import KST, ApiError, get, now_kst
 
-DAYS_AHEAD = 3
+FORECAST_DAYS = 3                           # 날씨(체감·단계) 계산 범위: 오늘~3일 뒤 (단기예보 범위)
+LIST_DAYS = 14                              # 공연 목록 범위: 오늘~14일 뒤. 4~14일 뒤는 '예보 전'
 WAIT_HOURS = {"weekend": 4, "weekday": 2}   # 야외 대기 시작: 공연 시작 몇 시간 전부터 (분석 결과)
 LATE_ARRIVAL_MIN = 90                       # caution 이상이면 공연 시작 90분 전 도착 권장
 
@@ -234,8 +235,9 @@ def _risk(hourly, season):
     return {"level": peak["level"], "peak_feel": peak["feel"], "peak_time": peak["time"]}
 
 
-def build_show(detail, d, weather):
-    """공연 상세 하나와 날짜 하나로 shows[] 항목 하나."""
+def build_show(detail, d, weather, forecast_on=True):
+    """공연 상세 하나와 날짜 하나로 shows[] 항목 하나.
+    forecast_on=False(예보 범위 밖, 4~14일 뒤)면 공연 정보·대기 시간대만 채우고 날씨 관련 값은 null·[]."""
     dt_type = day_type(d)
     season = feel.season(_d(d).month)
     venue = detail.get("venue") or "기타"
@@ -251,11 +253,16 @@ def build_show(detail, d, weather):
             "risk": {"level": None, "peak_feel": None, "peak_time": None}, "hourly": [],
             "parking_full_eta": parking_eta(venue, dt_type), "recommended_arrival": None,
             "facilities": nearest_facilities(venue)}
+    if not forecast_on:
+        show["data_status"] = None
     if st is None:
         return show
     start_dt = datetime.combine(_d(d), datetime.strptime(st, "%H:%M").time(), KST)
     wait_dt = start_dt - timedelta(hours=WAIT_HOURS[dt_type])
     show["wait_window"] = {"start": _hm(wait_dt), "end": st}
+    if not forecast_on:
+        show["data_status"] = None      # 예보 범위 밖: 'partial'(일부 시간 예보 없음)이 아니다
+        return show
     hourly, missing = _hourly(start_dt, wait_dt, season, weather)
     show["data_status"] = "partial" if missing else "ok"
     if not any(h["feel"] is not None for h in hourly):
@@ -294,8 +301,10 @@ def is_past(show, now):
 def build(details, weather, now, weather_base):
     """API를 부르지 않는 순수 함수. weather는 kma.to_hourly 형식."""
     today = now.date()
-    last = today + timedelta(days=DAYS_AHEAD)
-    shows = [build_show(det, d, weather or {}) for det in details for d in _dates(det, today, last)
+    last = today + timedelta(days=LIST_DAYS)
+    forecast_last = today + timedelta(days=FORECAST_DAYS)
+    shows = [build_show(det, d, weather or {}, forecast_on=_d(d) <= forecast_last)
+             for det in details for d in _dates(det, today, last)
              if not (parsable(det.get("time_guide")) and start_time(det.get("time_guide"), d) is None)]
     shows = [s for s in shows if not is_past(s, now)]
     shows.sort(key=lambda s: (s["date"], s["start_time"] or "99:99", s["id"] or ""))
@@ -356,6 +365,7 @@ def detail_from_previous(listed, prev):
 
 
 _last_kopis_call = [0.0]
+kopis_calls = {"목록": 0, "상세": 0}         # 이번 실행의 KOPIS 호출 수 (재시도 포함), 로그용
 
 
 def _kopis_get(url, params, label, timeout=None):
@@ -364,6 +374,7 @@ def _kopis_get(url, params, label, timeout=None):
     wait = _last_kopis_call[0] + KOPIS_GAP_S - time.monotonic()
     if wait > 0:
         time.sleep(wait)
+    kopis_calls["상세" if "상세" in label else "목록"] += 1
     try:
         return get(url, params, label, KOPIS_TIMEOUT_S)
     finally:
@@ -395,10 +406,11 @@ def previous_details(prev):
 
 def run(prev_path=None):
     kopis.get = _kopis_get          # kopis.py는 그대로 두고 호출 간격만 감싼다
+    kopis_calls.update({"목록": 0, "상세": 0})
     prev = _previous_shows(prev_path or os.path.normpath(OUT_PATH))
     now = now_kst()
     today = now.date()
-    last = today + timedelta(days=DAYS_AHEAD)
+    last = today + timedelta(days=LIST_DAYS)
     try:
         shows = _retry(kopis.fetch_list, today.strftime("%Y%m%d"), last.strftime("%Y%m%d"))
     except ApiError as e:
@@ -425,6 +437,7 @@ def run(prev_path=None):
             _log(f"  공연장 제외 {s['id']}: {det.get('facility')}")
             continue
         details.append(det)
+    _log(f"KOPIS 호출: 목록 {kopis_calls['목록']}회, 상세 {kopis_calls['상세']}회 (재시도 포함)")
     weather, weather_base = _fetch_weather()    # 실패하면 main에서 직전 파일을 stale로 남긴다
     return build(details, weather, now, weather_base)
 
