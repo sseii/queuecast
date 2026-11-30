@@ -64,10 +64,10 @@ export async function renderList(app, mode, listView = "fan") {
 
     <section class="list-section" id="sec-tickets">
       <h2 class="center-title">${t(`list.head.${mode}`)}</h2>
-      <nav class="view-switch list-switch" aria-label="${t("view.label")}">
+      ${mode === "replay" ? `<nav class="view-switch list-switch" aria-label="${t("view.label")}">
         <a href="${base}" class="${listView === "fan" ? "active" : ""}">${icon.queue(18)}${t("view.list.fan")}</a>
         <a href="${opsHref}" class="${listView === "org" ? "active" : ""}">${icon.medical(18)}${t("view.list.org")}</a>
-      </nav>
+      </nav>` : ""}
       ${listView === "org" && data ? briefing(shows, mode) : `<p class="section-lead">${t(`list.lead.${mode}`)}</p>`}
       ${
         !data
