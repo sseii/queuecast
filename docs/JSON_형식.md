@@ -69,7 +69,7 @@
 | `venue` | 문자열 | KSPO DOME / 올림픽홀 / 핸드볼경기장 / 우리금융아트홀 / 기타. **올림픽공원 밖 공연장은 목록에서 제외** |
 | `date`, `start_time` | 문자열 | `YYYY-MM-DD`, `HH:MM` |
 | `day_type` | `"weekday"` / `"weekend"` | 주말·공휴일이면 weekend |
-| `foreign_audience` | 불리언 또는 null | 영문 공연정보(해외 예매처)에 같은 공연이 있으면 true. 아직 대조 전이면 null |
+| `foreign_audience` | 불리언 또는 null | 현재 엔진은 판별하지 않아 항상 null. 영문 공연정보에 공연장·예정 공연이 없어 자동 대조 불가 → 기획서 5-3 '추가 개방 제안'. 웹은 위쪽 English 버튼으로 영문 안내 제공 |
 | `wait_window` | 객체 | 기본 대기 시간대. 주말·휴일 시작 4시간 전, 평일 2시간 전부터 시작 시각까지 (엔진 설정값) |
 | `season` | `"summer"` / `"winter"` | 5~9월 summer, 그 외 winter |
 | `forecast_available` | 불리언 | 공연일이 단기예보 범위 안이면 true. false면 웹은 "공연 3일 전부터 예보가 표시됩니다" 안내 |
