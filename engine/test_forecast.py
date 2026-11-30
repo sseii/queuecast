@@ -423,7 +423,8 @@ class DetailFallbackTest(unittest.TestCase):
         data, fd, log = self.run_engine()
         self.assertEqual(fd.call_count, 4)                               # 2·5·10초 간격으로 총 4번 시도
         self.assertEqual([(s["date"], s["start_time"]) for s in data["shows"]],
-                         [("2026-11-29", "14:00"), ("2026-12-02", "19:30")])
+                         [("2026-11-29", "14:00"), ("2026-12-02", "19:30"), ("2026-12-06", "14:00"),
+                          ("2026-12-09", "19:30"), ("2026-12-13", "14:00")])                   # 14일 범위의 수·일
         s = data["shows"][0]
         self.assertEqual((s["venue"], s["genre"], s["expected_audience"]), ("우리금융아트홀", "서커스/마술", 1200))
         self.assertEqual(s["facilities"], prev["shows"][0]["facilities"])
@@ -442,6 +443,60 @@ class DetailFallbackTest(unittest.TestCase):
         self.assertEqual(det["time_guide"], "수요일(19:30), 일요일(14:00)")
         self.assertTrue(forecast.keep_venue(det))
         self.assertIsNone(forecast.detail_from_previous({"id": "X"}, None))
+
+
+class ListRangeTest(unittest.TestCase):
+    """목록은 오늘~14일 뒤, 날씨는 3일 뒤까지 (#44)."""
+    NOW = datetime(2026, 11, 30, 5, 30, tzinfo=KST)                     # 월
+    DAYS = {"d3": "2026-12-03", "d4": "2026-12-04", "d14": "2026-12-14", "d15": "2026-12-15"}
+
+    def build(self):
+        details = [{"id": k, "title": k, "genre": "대중음악", "venue": "KSPO DOME", "from": d, "to": d,
+                    "time_guide": f"{forecast.WEEKDAYS[forecast._d(d).weekday()]}요일(18:00)"}
+                   for k, d in self.DAYS.items()]
+        weather = {d: {f"{h:02d}:00": w(-12.0, 50.0, 6.0) for h in range(10, 19)} for d in self.DAYS.values()}
+        return {s["id"]: s for s in forecast.build(details, weather, self.NOW, "2026-11-30T05:00:00+09:00")["shows"]}
+
+    def test_constants(self):
+        self.assertEqual((forecast.FORECAST_DAYS, forecast.LIST_DAYS), (3, 14))
+
+    def test_day3_has_weather(self):
+        s = self.build()["d3"]
+        self.assertTrue(s["forecast_available"])
+        self.assertEqual(s["data_status"], "ok")
+        self.assertEqual(s["risk"]["level"], "caution")
+        self.assertTrue(s["hourly"])
+        self.assertIsNotNone(s["recommended_arrival"])
+
+    def test_day4_and_day14_before_forecast(self):
+        shows = self.build()
+        for k in ("d4", "d14"):
+            s = shows[k]
+            self.assertFalse(s["forecast_available"], k)
+            self.assertIsNone(s["data_status"], k)                              # partial 아님
+            self.assertEqual(s["hourly"], [], k)
+            self.assertEqual(s["risk"], {"level": None, "peak_feel": None, "peak_time": None}, k)
+            self.assertIsNone(s["recommended_arrival"], k)
+            self.assertIsNone(s["exposed_people"], k)
+            # 공연 정보는 정상
+            self.assertEqual(s["start_time"], "18:00", k)
+            self.assertIsNotNone(s["wait_window"]["start"], k)
+            self.assertEqual((s["expected_audience"], s["scale"]), (15000, "large"), k)
+            self.assertTrue(s["facilities"], k)
+            self.assertIn("parking_full_eta", s)
+
+    def test_day15_excluded(self):
+        self.assertNotIn("d15", self.build())
+
+    def test_weather_only_leaves_far_shows(self):
+        data = forecast.build([{"id": "T", "venue": "KSPO DOME", "from": "2026-11-30", "to": "2026-11-30",
+                                "time_guide": "월요일(19:00)"},
+                               {"id": "F", "venue": "KSPO DOME", "from": "2026-12-10", "to": "2026-12-10",
+                                "time_guide": "목요일(19:00)"}], {}, self.NOW, None)
+        new = forecast.refresh_weather(data, {"2026-11-30": {f"{h:02d}:00": w(5.0) for h in range(17, 20)}},
+                                       datetime(2026, 11, 30, 14, 30, tzinfo=KST), "2026-11-30T14:00:00+09:00")
+        self.assertEqual(new["shows"][1], data["shows"][1])                     # 10일 뒤 공연은 그대로
+        self.assertTrue(new["shows"][0]["forecast_available"])
 
 
 class ListFallbackTest(unittest.TestCase):
@@ -630,9 +685,11 @@ class BuildTest(unittest.TestCase):
         now = datetime(2026, 11, 25, 5, 30, tzinfo=KST)
         data = forecast.build(details, {}, now, None)
         keys = [(s["date"], s["id"]) for s in data["shows"]]
-        # B: 11/25(수)~11/28(토), A: 11/26(목) 18:00 이 B 19:30 보다 먼저
-        self.assertEqual(keys, [("2026-11-25", "B"), ("2026-11-26", "A"), ("2026-11-26", "B"),
-                                ("2026-11-27", "B"), ("2026-11-28", "B")])
+        # B: 11/25(수)부터 목록 범위 끝 12/09(14일 뒤)까지(월요일 휴연), A: 11/26(목) 18:00 이 B 19:30 보다 먼저
+        self.assertEqual(keys[:5], [("2026-11-25", "B"), ("2026-11-26", "A"), ("2026-11-26", "B"),
+                                    ("2026-11-27", "B"), ("2026-11-28", "B")])
+        self.assertEqual(keys[-1], ("2026-12-09", "B"))
+        self.assertNotIn("2026-11-30", [d for d, _ in keys])                # 월요일
         self.assertIsNone(data["weather_base"])
 
     def test_genre(self):
@@ -650,8 +707,9 @@ class BuildTest(unittest.TestCase):
                    {"id": "U", "venue": "기타", "from": "2026-11-25", "to": "2026-11-25", "time_guide": "추후 공지"}]
         now = datetime(2026, 11, 25, 5, 30, tzinfo=KST)
         keys = [(s["date"], s["id"], s["start_time"]) for s in forecast.build(details, {}, now, None)["shows"]]
-        # W는 토(11/28)만, 해석 못 하는 U는 null로 남긴다
-        self.assertEqual(keys, [("2026-11-25", "U", None), ("2026-11-28", "W", "15:00")])
+        # W는 14일 안의 토·일만, 해석 못 하는 U는 null로 남긴다
+        self.assertEqual(keys, [("2026-11-25", "U", None), ("2026-11-28", "W", "15:00"), ("2026-11-29", "W", "15:00"),
+                                ("2026-12-05", "W", "15:00"), ("2026-12-06", "W", "15:00")])
 
 
 if __name__ == "__main__":
