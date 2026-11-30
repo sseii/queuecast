@@ -1,11 +1,13 @@
-# 예보 자동 갱신 (이슈 #5, README "갱신 정책")
-# 한국시간 05:30·17:30 전체 갱신, 08:30·11:30·14:30·20:30 은 오늘 공연이 있을 때만 기상 갱신.
+# 예보 자동 갱신 (이슈 #5·#39, README "갱신 정책")
+# 한국시간 05·08·11·14·17·20시의 13분·43분에 실행 (예약 실행 누락·지연 대비로 시간대마다 2번).
+# 05시대·17시대(지연 대비 05:00~07:59, 17:00~19:59)는 전체 갱신, 나머지는 오늘 공연이 있을 때만 기상 갱신.
+# 단, 기존 forecast.json이 6시간보다 오래됐으면 시각과 상관없이 전체 갱신.
 # 수동 실행: Actions → forecast → Run workflow (mode 선택)
 name: forecast
 
 on:
   schedule:
-    - cron: "30 20,23,2,5,8,11 * * *"   # UTC = 한국시간 05:30·08:30·11:30·14:30·17:30·20:30
+    - cron: "13,43 20,23,2,5,8,11 * * *"   # UTC = 한국시간 05·08·11·14·17·20시 13분·43분 (:30 혼잡 시간 피함)
   workflow_dispatch:
     inputs:
       mode:
@@ -55,6 +57,21 @@ jobs:
               mode=full
             else
               mode=weather-only
+            fi
+            # 기존 예보가 6시간(21600초)보다 오래됐으면 시각과 상관없이 전체 갱신 (늦게 시작한 예약 실행 대비)
+            age=$(python - <<'PY'
+          import json, datetime
+          try:
+              with open("web/public/data/forecast.json", encoding="utf-8") as f:
+                  g = datetime.datetime.fromisoformat(json.load(f)["generated_at"])
+              print(int((datetime.datetime.now(datetime.timezone.utc) - g).total_seconds()))
+          except Exception:
+              print(999999)
+          PY
+            )
+            echo "기존 forecast.json 생성 후 $((age / 3600))시간 $((age % 3600 / 60))분 경과"
+            if [ "$age" -gt 21600 ]; then
+              mode=full
             fi
           fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"

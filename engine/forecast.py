@@ -28,7 +28,8 @@ LATE_ARRIVAL_MIN = 90                       # caution 이상이면 공연 시작
 VENUE_AUDIENCE = {"KSPO DOME": 15000, "핸드볼경기장": 6500, "올림픽홀": 3000, "우리금융아트홀": 1200, "기타": None}
 SCALE_LARGE, SCALE_MEDIUM = 10000, 5000     # 이상이면 large, medium, 그 아래 small
 KOPIS_GAP_S = 0.3                           # KOPIS 호출 사이 최소 간격(초)
-RETRY_WAITS_S = (2, 5, 10)                  # KOPIS 일시 오류 재시도 간격(초), 총 4번 시도
+RETRY_WAITS_S = (2, 5, 10)                  # KOPIS 일시 오류·timeout 재시도 간격(초), 총 4번 시도
+KOPIS_TIMEOUT_S = (10, 30)                  # KOPIS (연결, 읽기) timeout(초)
 PARK = "올림픽공원"
 MAIN_VENUES = ("KSPO DOME", "핸드볼경기장", "올림픽홀", "우리금융아트홀")
 MAX_FILL_GAP_H = 6                         # 보간할 때 앞뒤 값을 찾는 최대 거리 (단기예보 4일째는 3시간 간격)
@@ -357,13 +358,14 @@ def detail_from_previous(listed, prev):
 _last_kopis_call = [0.0]
 
 
-def _kopis_get(url, params, label, timeout=30):
-    """KOPIS 호출 사이를 KOPIS_GAP_S 이상 띄운다 (목록 페이지·상세·재시도 모두 이 함수를 지난다)."""
+def _kopis_get(url, params, label, timeout=None):
+    """KOPIS 호출 사이를 KOPIS_GAP_S 이상 띄운다 (목록 페이지·상세·재시도 모두 이 함수를 지난다).
+    timeout은 (연결, 읽기) = KOPIS_TIMEOUT_S. 연결 실패·timeout도 common.get이 ApiError로 바꿔 _retry가 재시도한다."""
     wait = _last_kopis_call[0] + KOPIS_GAP_S - time.monotonic()
     if wait > 0:
         time.sleep(wait)
     try:
-        return get(url, params, label, timeout)
+        return get(url, params, label, KOPIS_TIMEOUT_S)
     finally:
         _last_kopis_call[0] = time.monotonic()
 
@@ -378,13 +380,34 @@ def keep_venue(detail):
     return in_park(detail) and detail.get("venue") in MAIN_VENUES
 
 
+def previous_details(prev):
+    """KOPIS 목록 실패 시: 직전 forecast.json의 공연마다 상세를 되살린다 (기간은 직전 공연일의 처음~끝)."""
+    out = []
+    for sid, rows in prev.items():
+        dates = sorted(r["date"] for r in rows if r.get("date"))
+        if not dates:
+            continue
+        det = detail_from_previous({"id": sid, "title": rows[0].get("title"), "from": dates[0], "to": dates[-1]}, rows)
+        if det:
+            out.append(det)
+    return out
+
+
 def run(prev_path=None):
     kopis.get = _kopis_get          # kopis.py는 그대로 두고 호출 간격만 감싼다
     prev = _previous_shows(prev_path or os.path.normpath(OUT_PATH))
     now = now_kst()
     today = now.date()
     last = today + timedelta(days=DAYS_AHEAD)
-    shows = _retry(kopis.fetch_list, today.strftime("%Y%m%d"), last.strftime("%Y%m%d"))
+    try:
+        shows = _retry(kopis.fetch_list, today.strftime("%Y%m%d"), last.strftime("%Y%m%d"))
+    except ApiError as e:
+        if not prev:
+            raise                       # 직전 파일도 없으면 전체 실패 (main이 stale 처리)
+        details = previous_details(prev)
+        _log(f"KOPIS 공연목록 실패: {e} → 직전 공연 목록 사용 ({len(details)}개 공연), 기상만 다시 계산")
+        weather, weather_base = _fetch_weather()    # 기상청 실패는 그대로 stale
+        return build(details, weather, now, weather_base)
     shows = [s for s in shows if _overlaps(s, today, last)]
     _log(f"KOPIS 공연목록: 올림픽공원 {len(shows)}건 ({today}~{last})")
     details = []
