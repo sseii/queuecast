@@ -721,6 +721,40 @@ body[data-theme=""] { --page: #ffffff; }
 /* 2025 사례 바로가기 */
 .case-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 8px 14px; border: 1px solid #1f2a5c; border-radius: 999px; color: #1f2a5c; font-weight: 700; font-size: 14px; text-decoration: none; }
 .case-link:hover, .case-link:focus-visible { background: #1f2a5c; color: #fff; }
+/* 줄 서는 시간 한눈에 (대기 리본) */
+.rb-note { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 700; color: var(--sub); background: var(--tile); padding: 5px 12px; border-radius: 999px; }
+.rb-head { display: flex; align-items: center; gap: 12px; margin: 2px 0 18px; padding: 14px 18px; border-radius: 18px; background: var(--accent-soft); }
+.rb-head i { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; }
+.rb-head span { display: flex; flex-direction: column; gap: 2px; }
+.rb-head b { font-size: 1.15rem; font-weight: 900; letter-spacing: -0.03em; color: var(--accent); }
+.rb-head small { font-size: 0.85rem; color: var(--sub); font-weight: 600; }
+.rb-zone { position: relative; margin: 30px 5px 6px calc(var(--l) + 5px); height: 12px; border: 2.5px solid var(--accent); border-bottom: 0; border-radius: 10px 10px 0 0; }
+.rb-zone-chip { position: absolute; left: -2px; bottom: calc(100% + 4px); white-space: nowrap; font-size: 0.8rem; font-weight: 700; color: #fff; background: var(--accent); padding: 4px 11px; border-radius: 999px; }
+.rb-zone-chip b { font-weight: 900; margin-left: 2px; }
+.rb-zone.is-right .rb-zone-chip { left: auto; right: -2px; }
+.rb-track { display: flex; gap: 4px; padding: 5px; background: var(--tile); border-radius: 999px; }
+.rb-cell { position: relative; min-width: 0; height: 44px; display: flex; align-items: center; padding-left: 12px; border-radius: 10px; overflow: hidden; }
+.rb-cell:first-child { border-radius: 999px 10px 10px 999px; padding-left: 16px; }
+.rb-cell:last-child { border-radius: 10px 999px 999px 10px; }
+.rb-cell:only-child { border-radius: 999px; }
+.rb-cell em { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 3px; font-style: normal; font-weight: 900; font-size: 0.92rem; color: #fff; white-space: nowrap; }
+.rb-cell.lv-dot-caution em { color: var(--ink); }
+.rb-cell.is-early { opacity: 0.38; }
+.rb-cell.is-gap { background: repeating-linear-gradient(135deg, #e4e2ee 0 6px, #eeedf5 6px 12px); }
+.rb-cell.is-gap em { color: var(--faint); font-weight: 700; font-size: 0.78rem; }
+.rb-cell.is-peak { box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.75); }
+.rb-fade { position: absolute; left: 0; top: 0; bottom: 0; background: rgb(255 255 255 / 0.62); }
+.rb-axis { position: relative; display: flex; justify-content: space-between; margin-top: 10px; min-height: 40px; }
+.rb-axis > span { display: grid; grid-template-columns: auto auto; column-gap: 6px; align-items: center; }
+.rb-axis i { grid-row: span 2; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--tile); color: var(--sub); }
+.rb-axis .is-show i { background: var(--ink); color: #fff; }
+.rb-axis b { font-size: 0.92rem; font-weight: 900; line-height: 1.1; }
+.rb-axis small { font-size: 0.75rem; color: var(--sub); font-weight: 600; line-height: 1.1; }
+.rb-axis .is-show { direction: rtl; }
+.rb-axis .is-show > * { direction: ltr; }
+.rb-axis .rb-mid { position: absolute; left: var(--x); transform: translateX(-50%); }
+.rb-hint { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 0.86rem; color: var(--sub); font-weight: 600; }
+
 @media (max-width: 1000px) {
   .band-tiles { grid-template-columns: repeat(3, 118px); }
   .venue-grid { grid-template-columns: repeat(2, 1fr); }
@@ -758,4 +792,9 @@ body[data-theme=""] { --page: #ffffff; }
   .photo-band { order: 2; margin-top: 56px; }
   .timeline-band { order: 3; }
   .venues { order: 4; }
+  .rb-cell { padding-left: 8px; }
+  .rb-cell em { font-size: 0.74rem; }
+  .rb-head { padding: 12px 14px; }
+  .rb-head b { font-size: 1.02rem; }
+  .rb-zone-chip { font-size: 0.74rem; padding: 3px 9px; }
 }

@@ -1,6 +1,6 @@
 // 공연장 주변 편의시설 (#9) — 실내 쉼터·화장실·음수대·자판기, 종류별 가장 가까운 곳을 크게
 // 실내 쉼터는 엔진이 facilities 에 type "실내 쉼터" 로 넣어 주면 나타난다
-import { esc, venueName } from "../util.js";
+import { esc, venueName, levelOf, LEVELS } from "../util.js";
 import { t } from "../i18n.js";
 import { icon } from "./icons.js";
 
@@ -28,8 +28,17 @@ export function nearest(show, type) {
     .sort((a, b) => (a.distance_m ?? 1e9) - (b.distance_m ?? 1e9));
 }
 
+// 여름 주의 단계 이상이면 음수대·자판기를 맨 앞으로 (#9)
+function orderedTypes(show) {
+  const lv = levelOf(show);
+  const rank = LEVELS[lv]?.rank ?? -1;
+  if (show.season !== "summer" || rank < (LEVELS.caution?.rank ?? 1)) return TYPES;
+  const first = ["음수대", "자판기"];
+  return [...TYPES.filter((x) => first.includes(x.key)).sort((a, b) => first.indexOf(a.key) - first.indexOf(b.key)), ...TYPES.filter((x) => !first.includes(x.key))];
+}
+
 export function facilitiesCard(show) {
-  const groups = TYPES.map((tp) => ({ ...tp, items: nearest(show, tp.key) })).filter((g) => !g.optional || g.items.length);
+  const groups = orderedTypes(show).map((tp) => ({ ...tp, items: nearest(show, tp.key) })).filter((g) => !g.optional || g.items.length);
 
   const tile = (g) => {
     const [first, ...rest] = g.items;
