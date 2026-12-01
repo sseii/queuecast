@@ -110,29 +110,36 @@ function bindSearch(root, initial = "") {
   const form = root.querySelector("[data-search-form]");
   const input = form?.querySelector("input");
   if (!input) return;
+  // 검색해도 다른 공연은 그대로 두고, 맞는 공연만 네모 테두리로 표시 (티켓·타임라인)
   const run = () => {
     const q = input.value.trim().toLowerCase();
-    let shown = 0;
-    root.querySelectorAll(".t-wrap").forEach((w) => {
-      const hit = !q || w.dataset.search.includes(q);
-      w.hidden = !hit;
-      shown += hit;
+    let hits = 0;
+    root.querySelectorAll(".t-wrap, .tl-days a[data-search]").forEach((w) => {
+      const hit = !!q && w.dataset.search.includes(q);
+      w.classList.toggle("is-hit", hit);
+      w.classList.toggle("is-miss", !!q && !hit);
+      if (hit && w.classList.contains("t-wrap")) hits++;
     });
     const none = root.querySelector(".search-empty");
-    if (none) none.hidden = shown > 0;
+    if (none) none.hidden = !q || hits > 0;
+    return hits;
+  };
+  const goFirst = () => {
+    const first = root.querySelector(".t-wrap.is-hit") ?? document.getElementById("sec-tickets");
+    first?.scrollIntoView({ behavior: "smooth", block: first.classList?.contains("t-wrap") ? "center" : "start" });
   };
   input.value = initial;
   input.addEventListener("input", run);
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     run();
-    document.getElementById("sec-tickets")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    goFirst();
   });
   root.querySelectorAll("[data-venue-filter]").forEach((b) =>
     b.addEventListener("click", () => {
       input.value = b.dataset.venueFilter;
       run();
-      document.getElementById("sec-tickets")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      goFirst();
     })
   );
 }
@@ -163,7 +170,7 @@ function timelineBand(shows, mode, listView) {
               <ul>
                 ${list
                   .map(
-                    (s) => `<li><a href="${href(s)}"><i class="dot lv-dot-${esc(levelOf(s))}"></i><span class="tl-show">${esc(s.title)}</span>
+                    (s) => `<li><a href="${href(s)}" data-search="${esc(searchText([s]))}"><i class="dot lv-dot-${esc(levelOf(s))}"></i><span class="tl-show">${esc(s.title)}</span>
                       <small>${s.wait_window?.start ? t("ticket.wait", { a: esc(s.wait_window.start), b: esc(s.wait_window.end ?? "") }) : esc(s.start_time ?? "")}</small></a></li>`
                   )
                   .join("")}
