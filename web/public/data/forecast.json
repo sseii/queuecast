@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-01T10:42:15+09:00",
-  "weather_base": "2026-12-01T08:00:00+09:00",
+  "generated_at": "2026-12-01T14:32:36+09:00",
+  "weather_base": "2026-12-01T14:00:00+09:00",
   "weather_source": "기상청 단기예보 (격자 nx=62, ny=126 송파구)",
   "show_source": "KOPIS 공연목록",
   "stale": false,
@@ -35,7 +35,7 @@
           "time": "17:00",
           "temp": 12.0,
           "humidity": 50,
-          "wind": 1.1,
+          "wind": 1.0,
           "feel": 12.0,
           "level": "safe",
           "filled": false
@@ -53,7 +53,7 @@
           "time": "19:00",
           "temp": 11.0,
           "humidity": 55,
-          "wind": 1.3,
+          "wind": 1.2,
           "feel": 11.0,
           "level": "safe",
           "filled": false
@@ -182,7 +182,7 @@
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": 7.6,
+        "peak_feel": 7.8,
         "peak_time": "19:00"
       },
       "hourly": [
@@ -190,7 +190,7 @@
           "time": "17:00",
           "temp": 12.0,
           "humidity": 70,
-          "wind": 2.3,
+          "wind": 2.1,
           "feel": 12.0,
           "level": "safe",
           "filled": false
@@ -199,8 +199,8 @@
           "time": "18:00",
           "temp": 10.0,
           "humidity": 70,
-          "wind": 2.5,
-          "feel": 8.8,
+          "wind": 2.3,
+          "feel": 8.9,
           "level": "safe",
           "filled": false
         },
@@ -208,8 +208,8 @@
           "time": "19:00",
           "temp": 9.0,
           "humidity": 75,
-          "wind": 2.5,
-          "feel": 7.6,
+          "wind": 2.3,
+          "feel": 7.8,
           "level": "safe",
           "filled": false
         }
