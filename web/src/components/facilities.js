@@ -40,23 +40,18 @@ function orderedTypes(show) {
 export function facilitiesCard(show) {
   const groups = orderedTypes(show).map((tp) => ({ ...tp, items: nearest(show, tp.key) })).filter((g) => !g.optional || g.items.length);
 
+  // 종류마다 가까운 순으로 3곳: 첫 곳은 크게, 나머지 두 곳은 아래 줄로 (모두 지도 링크)
+  const item = (f, first) => {
+    const url = mapUrl(f);
+    const inner = `<b class="fac-dist">${fmtDist(f.distance_m)}</b><span class="fac-place">${esc(f.place)}${f.detail ? ` <small>${esc(f.detail)}</small>` : ""}</span>`;
+    const cls = `fac-item${first ? " is-first" : ""}`;
+    return `<li>${url ? `<a class="${cls}" href="${url}" target="_blank" rel="noopener">${inner}</a>` : `<span class="${cls}">${inner}</span>`}</li>`;
+  };
   const tile = (g) => {
-    const [first, ...rest] = g.items;
     const name = t(`fac.${g.key}`);
-    if (!first) {
-      return `<div class="fac-tile is-empty"><span class="fac-icon" aria-hidden="true">${g.icon}</span>
-        <span class="fac-name">${name}</span><span class="fine">${t("fac.none")}</span></div>`;
-    }
-    const url = mapUrl(first);
-    const inner = `
-      <span class="fac-icon" aria-hidden="true">${g.icon}</span>
-      <span class="fac-name">${name}</span>
-      <span class="fac-dist">${fmtDist(first.distance_m)}</span>
-      <span class="fac-place">${esc(first.place)} ${esc(first.detail ?? "")}</span>
-      ${rest.length ? `<span class="fine">${t("fac.more", { n: rest.length })}</span>` : ""}`;
-    return url
-      ? `<a class="fac-tile" href="${url}" target="_blank" rel="noopener">${inner}</a>`
-      : `<div class="fac-tile">${inner}</div>`;
+    const head = `<div class="fac-head"><span class="fac-icon" aria-hidden="true">${g.icon}</span><span class="fac-name">${name}</span></div>`;
+    if (!g.items.length) return `<div class="fac-tile is-empty">${head}<span class="fine">${t("fac.none")}</span></div>`;
+    return `<div class="fac-tile">${head}<ol class="fac-list">${g.items.slice(0, 3).map((f, i) => item(f, i === 0)).join("")}</ol></div>`;
   };
 
   return `
