@@ -120,7 +120,7 @@ const T = {
   "about.cat.shade": { ko: "그늘막·급수대, 겨울엔 바람막이·핫팩", en: "Shade and water; windbreaks and warmers in winter" },
   "about.cat.indoor": { ko: "로비 등 실내 대기 공간 개방", en: "Open lobbies for indoor waiting" },
   "about.cat.medical": { ko: "의무실 안내부터 상시 배치·순찰까지", en: "From first-aid info to on-site staff and patrols" },
-  "about.cat.queue": { ko: "번호표·순환 줄, 입장 시간 조정", en: "Numbered queues, adjusted entry" },
+  "about.cat.queue": { ko: "번호표·순환 줄, 입장·MD 판매 시간 조정", en: "Numbered queues, adjusted entry and merch sales times" },
   "about.cat.notice": { ko: "현장 방송·문자 안내", en: "On-site announcements and texts" },
   "about.guide.go": { ko: "공연 고르러 가기", en: "Pick a show" },
   "data.kma": { ko: "기상청 단기예보", en: "KMA short-range forecast" },
@@ -129,6 +129,8 @@ const T = {
   "data.kopis.p": { ko: "올림픽공원 공연 목록·상세(공연장, 시작 시각, 장르)", en: "Olympic Park show list and details" },
   "data.kspo": { ko: "국민체육진흥공단·한국체육산업개발 공공데이터", en: "Korea Sports Promotion Foundation & KSPO&CO public data" },
   "data.kspo.p": { ko: "올림픽공원 편의시설 정보, 주차 자료로 만든 공연장별 만차 예상 시각", en: "Olympic Park facilities; parking-full times by venue" },
+  "data.code": { ko: "계산 코드와 판정 기준", en: "Code and criteria" },
+  "data.code.p": { ko: "체감온도·위험 단계 계산 코드와 기준을 GitHub에 모두 공개 (github.com/sseii/queuecast)", en: "All feels-like and risk-level code and criteria are public on GitHub (github.com/sseii/queuecast)" },
   "data.photo": { ko: "사진", en: "Photos" },
   "data.photo.p": { ko: "Pexels 무료 사진 (pexels.com/license)", en: "Pexels free photos (pexels.com/license)" },
   "lv.safe": { ko: "안전", en: "Safe" },
@@ -237,7 +239,7 @@ const T = {
   "others": { ko: "다른 공연 티켓", en: "Other tickets" },
 
   // 타임라인
-  "tl.queue": { ko: "야외 대기 시작", en: "Outdoor queue starts" },
+  "tl.queue": { ko: "야외 대기 시작(예상)", en: "Outdoor wait begins (typical)" },
   "tl.queue.sub": { ko: "MD·입장 줄이 생기는 시간", en: "Merch and entry lines form" },
   "tl.parking": { ko: "주차장 만차 예상", en: "Parking likely full" },
   "tl.parking.sub": { ko: "이후엔 대중교통이 편해요", en: "Public transport is easier after this" },

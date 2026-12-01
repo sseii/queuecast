@@ -763,6 +763,22 @@ body[data-theme=""] { --page: #ffffff; }
 .tl-days a.is-miss { opacity: 0.4; }
 .search-empty { grid-column: 1 / -1; }
 
+/* 편의시설: 종류마다 3곳 (첫 곳 크게) */
+.fac-grid .fac-tile { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 14px 16px; text-align: left; }
+.fac-head { display: flex; align-items: center; gap: 8px; }
+.fac-head .fac-icon { font-size: 1.2rem; display: grid; }
+.fac-grid .fac-name { margin: 0; font-size: 0.9rem; color: var(--ink); font-weight: 800; }
+.fac-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.fac-item { display: grid; grid-template-columns: 3.6em 1fr; column-gap: 8px; align-items: baseline; padding: 4px 6px; margin: 0 -6px; border-radius: 10px; color: inherit; text-decoration: none; }
+a.fac-item:hover, a.fac-item:focus-visible { background: var(--accent-soft); }
+.fac-grid .fac-item .fac-dist { grid-column: 1; grid-row: auto; font-size: 0.92rem; font-weight: 800; letter-spacing: -0.02em; }
+.fac-grid .fac-item .fac-place { grid-column: 2; font-size: 0.8rem; color: var(--sub); line-height: 1.35; }
+.fac-place small { font-size: inherit; opacity: 0.8; }
+.fac-item.is-first { grid-template-columns: 1fr; padding-bottom: 8px; }
+.fac-grid .fac-item.is-first .fac-dist { font-size: 1.5rem; font-weight: 900; letter-spacing: -0.035em; }
+.fac-grid .fac-item.is-first .fac-place { grid-column: 1; }
+.data-list a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
 @media (max-width: 1000px) {
   .band-tiles { grid-template-columns: repeat(3, 118px); }
   .venue-grid { grid-template-columns: repeat(2, 1fr); }
@@ -806,4 +822,6 @@ body[data-theme=""] { --page: #ffffff; }
   .rb-head { padding: 12px 14px; }
   .rb-head b { font-size: 1.02rem; }
   .rb-zone-chip { font-size: 0.74rem; padding: 3px 9px; }
+  .fac-grid .fac-tile { display: flex; padding: 12px 14px; }
+  .fac-grid .fac-item.is-first .fac-dist { font-size: 1.25rem; }
 }

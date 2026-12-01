@@ -74,6 +74,7 @@ export function renderAbout(app) {
         <li><b>${t("data.kma")}</b><small>${t("data.kma.p")}</small></li>
         <li><b>${t("data.kopis")}</b><small>${t("data.kopis.p")}</small></li>
         <li><b>${t("data.kspo")}</b><small>${t("data.kspo.p")}</small></li>
+        <li><b>${t("data.code")}</b><small><a href="https://github.com/sseii/queuecast" target="_blank" rel="noopener">${t("data.code.p")}</a></small></li>
         <li><b>${t("data.photo")}</b><small>${t("data.photo.p")}</small></li>
       </ul>
       <p class="fine">${t("kopis")}</p>
