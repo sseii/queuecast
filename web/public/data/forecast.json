@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T08:20:29+09:00",
-  "weather_base": "2026-12-05T08:00:00+09:00",
+  "generated_at": "2026-12-05T11:20:26+09:00",
+  "weather_base": "2026-12-05T11:00:00+09:00",
   "weather_source": "기상청 단기예보 (격자 nx=62, ny=126 송파구)",
   "show_source": "KOPIS 공연목록",
   "stale": false,
@@ -27,7 +27,7 @@
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": 7.0,
+        "peak_feel": 7.1,
         "peak_time": "12:00"
       },
       "hourly": [
@@ -44,8 +44,8 @@
           "time": "12:00",
           "temp": 8.0,
           "humidity": 85,
-          "wind": 1.8,
-          "feel": 7.0,
+          "wind": 1.7,
+          "feel": 7.1,
           "level": "safe",
           "filled": false
         },
@@ -53,8 +53,8 @@
           "time": "13:00",
           "temp": 9.0,
           "humidity": 90,
-          "wind": 2.0,
-          "feel": 8.0,
+          "wind": 1.9,
+          "feel": 8.1,
           "level": "safe",
           "filled": false
         },
@@ -62,7 +62,7 @@
           "time": "14:00",
           "temp": 9.0,
           "humidity": 85,
-          "wind": 3.4,
+          "wind": 3.3,
           "feel": 7.1,
           "level": "safe",
           "filled": false
@@ -71,7 +71,7 @@
           "time": "15:00",
           "temp": 10.0,
           "humidity": 85,
-          "wind": 3.4,
+          "wind": 3.3,
           "feel": 8.3,
           "level": "safe",
           "filled": false
@@ -200,7 +200,7 @@
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": 7.0,
+        "peak_feel": 7.1,
         "peak_time": "12:00"
       },
       "hourly": [
@@ -208,8 +208,8 @@
           "time": "12:00",
           "temp": 8.0,
           "humidity": 85,
-          "wind": 1.8,
-          "feel": 7.0,
+          "wind": 1.7,
+          "feel": 7.1,
           "level": "safe",
           "filled": false
         },
@@ -217,8 +217,8 @@
           "time": "13:00",
           "temp": 9.0,
           "humidity": 90,
-          "wind": 2.0,
-          "feel": 8.0,
+          "wind": 1.9,
+          "feel": 8.1,
           "level": "safe",
           "filled": false
         },
@@ -226,7 +226,7 @@
           "time": "14:00",
           "temp": 9.0,
           "humidity": 85,
-          "wind": 3.4,
+          "wind": 3.3,
           "feel": 7.1,
           "level": "safe",
           "filled": false
@@ -235,7 +235,7 @@
           "time": "15:00",
           "temp": 10.0,
           "humidity": 85,
-          "wind": 3.4,
+          "wind": 3.3,
           "feel": 8.3,
           "level": "safe",
           "filled": false
@@ -244,8 +244,8 @@
           "time": "16:00",
           "temp": 10.0,
           "humidity": 90,
-          "wind": 3.7,
-          "feel": 8.1,
+          "wind": 3.6,
+          "feel": 8.2,
           "level": "safe",
           "filled": false
         }
@@ -381,7 +381,7 @@
           "time": "14:00",
           "temp": 9.0,
           "humidity": 85,
-          "wind": 3.4,
+          "wind": 3.3,
           "feel": 7.1,
           "level": "safe",
           "filled": false
@@ -390,7 +390,7 @@
           "time": "15:00",
           "temp": 10.0,
           "humidity": 85,
-          "wind": 3.4,
+          "wind": 3.3,
           "feel": 8.3,
           "level": "safe",
           "filled": false
@@ -399,8 +399,8 @@
           "time": "16:00",
           "temp": 10.0,
           "humidity": 90,
-          "wind": 3.7,
-          "feel": 8.1,
+          "wind": 3.6,
+          "feel": 8.2,
           "level": "safe",
           "filled": false
         },
@@ -408,8 +408,8 @@
           "time": "17:00",
           "temp": 10.0,
           "humidity": 90,
-          "wind": 3.9,
-          "feel": 8.0,
+          "wind": 3.8,
+          "feel": 8.1,
           "level": "safe",
           "filled": false
         },
@@ -417,7 +417,7 @@
           "time": "18:00",
           "temp": 10.0,
           "humidity": 85,
-          "wind": 5.0,
+          "wind": 4.9,
           "feel": 7.6,
           "level": "safe",
           "filled": false
