@@ -1,356 +1,10 @@
 {
-  "generated_at": "2026-12-06T14:20:29+09:00",
-  "weather_base": "2026-12-06T14:00:00+09:00",
+  "generated_at": "2026-12-06T17:20:29+09:00",
+  "weather_base": "2026-12-06T17:00:00+09:00",
   "weather_source": "기상청 단기예보 (격자 nx=62, ny=126 송파구)",
   "show_source": "KOPIS 공연목록",
   "stale": false,
   "shows": [
-    {
-      "id": "PF297746",
-      "title": "이승철 40주년 콘서트, THE VOICE: LEE SEUNG CHU [서울]",
-      "genre": "대중음악",
-      "venue": "KSPO DOME",
-      "date": "2026-12-06",
-      "start_time": "16:00",
-      "day_type": "weekend",
-      "foreign_audience": null,
-      "wait_window": {
-        "start": "12:00",
-        "end": "16:00"
-      },
-      "season": "winter",
-      "forecast_available": true,
-      "data_status": "ok",
-      "expected_audience": 15000,
-      "scale": "large",
-      "exposed_people": 0,
-      "actual_audience": null,
-      "risk": {
-        "level": "safe",
-        "peak_feel": 13.0,
-        "peak_time": "12:00"
-      },
-      "hourly": [
-        {
-          "time": "12:00",
-          "temp": 13.0,
-          "humidity": 75,
-          "wind": 3.3,
-          "feel": 13.0,
-          "level": "safe",
-          "filled": false
-        },
-        {
-          "time": "13:00",
-          "temp": 14.0,
-          "humidity": 75,
-          "wind": 3.3,
-          "feel": 14.0,
-          "level": "safe",
-          "filled": false
-        },
-        {
-          "time": "14:00",
-          "temp": 15.0,
-          "humidity": 70,
-          "wind": 3.1,
-          "feel": 15.0,
-          "level": "safe",
-          "filled": false
-        },
-        {
-          "time": "15:00",
-          "temp": 15.0,
-          "humidity": 75,
-          "wind": 2.9,
-          "feel": 15.0,
-          "level": "safe",
-          "filled": false
-        },
-        {
-          "time": "16:00",
-          "temp": 15.0,
-          "humidity": 75,
-          "wind": 2.5,
-          "feel": 15.0,
-          "level": "safe",
-          "filled": false
-        }
-      ],
-      "parking_full_eta": "13:00",
-      "recommended_arrival": "12:00",
-      "facilities": [
-        {
-          "type": "음수대",
-          "place": "만남의광장",
-          "detail": "",
-          "lat": 37.517199,
-          "lng": 127.129668,
-          "distance_m": 328
-        },
-        {
-          "type": "음수대",
-          "place": "까치다리",
-          "detail": "북2문 부근",
-          "lat": 37.522562,
-          "lng": 127.126779,
-          "distance_m": 366
-        },
-        {
-          "type": "음수대",
-          "place": "청룡교",
-          "detail": "북2문 앞",
-          "lat": 37.522596,
-          "lng": 127.126762,
-          "distance_m": 370
-        },
-        {
-          "type": "화장실",
-          "place": "KSPO DOME(올림픽 체조경기장)",
-          "detail": "2-3게이트 내부",
-          "lat": 37.519598,
-          "lng": 127.126782,
-          "distance_m": 42
-        },
-        {
-          "type": "화장실",
-          "place": "KSPO DOME(올림픽 체조경기장)",
-          "detail": "2-1 게이트 내부",
-          "lat": 37.518666,
-          "lng": 127.127104,
-          "distance_m": 68
-        },
-        {
-          "type": "화장실",
-          "place": "88마당",
-          "detail": "수영경기장 근처",
-          "lat": 37.520272,
-          "lng": 127.126117,
-          "distance_m": 137
-        },
-        {
-          "type": "자판기",
-          "place": "88마당",
-          "detail": "체조경기장2-2게이트 방향",
-          "lat": 37.518982,
-          "lng": 127.12627,
-          "distance_m": 73
-        },
-        {
-          "type": "자판기",
-          "place": "올림픽수영경기장",
-          "detail": "",
-          "lat": 37.519968,
-          "lng": 127.126092,
-          "distance_m": 112
-        },
-        {
-          "type": "자판기",
-          "place": "SK핸드볼경기장(올림픽펜싱경기장)",
-          "detail": "2-3게이트 앞",
-          "lat": 37.517897,
-          "lng": 127.126388,
-          "distance_m": 163
-        },
-        {
-          "type": "간이편의점",
-          "place": "SK핸드볼경기장(올림픽펜싱경기장)",
-          "detail": "2-4게이트 앞",
-          "lat": 37.51798,
-          "lng": 127.126616,
-          "distance_m": 148
-        },
-        {
-          "type": "간이편의점",
-          "place": "88호수수변무대",
-          "detail": "",
-          "lat": 37.520605,
-          "lng": 127.12561,
-          "distance_m": 193
-        },
-        {
-          "type": "간이편의점",
-          "place": "백제집자리전시관",
-          "detail": "",
-          "lat": 37.520716,
-          "lng": 127.125305,
-          "distance_m": 220
-        }
-      ]
-    },
-    {
-      "id": "PF302170",
-      "title": "비 (RAIN) 콘서트: THE SMOKE",
-      "genre": "대중음악",
-      "venue": "올림픽홀",
-      "date": "2026-12-06",
-      "start_time": "17:00",
-      "day_type": "weekend",
-      "foreign_audience": null,
-      "wait_window": {
-        "start": "13:00",
-        "end": "17:00"
-      },
-      "season": "winter",
-      "forecast_available": true,
-      "data_status": "ok",
-      "expected_audience": 3000,
-      "scale": "small",
-      "exposed_people": 0,
-      "actual_audience": null,
-      "risk": {
-        "level": "safe",
-        "peak_feel": 14.0,
-        "peak_time": "13:00"
-      },
-      "hourly": [
-        {
-          "time": "13:00",
-          "temp": 14.0,
-          "humidity": 75,
-          "wind": 3.3,
-          "feel": 14.0,
-          "level": "safe",
-          "filled": false
-        },
-        {
-          "time": "14:00",
-          "temp": 15.0,
-          "humidity": 70,
-          "wind": 3.1,
-          "feel": 15.0,
-          "level": "safe",
-          "filled": false
-        },
-        {
-          "time": "15:00",
-          "temp": 15.0,
-          "humidity": 75,
-          "wind": 2.9,
-          "feel": 15.0,
-          "level": "safe",
-          "filled": false
-        },
-        {
-          "time": "16:00",
-          "temp": 15.0,
-          "humidity": 75,
-          "wind": 2.5,
-          "feel": 15.0,
-          "level": "safe",
-          "filled": false
-        },
-        {
-          "time": "17:00",
-          "temp": 14.0,
-          "humidity": 75,
-          "wind": 2.9,
-          "feel": 14.0,
-          "level": "safe",
-          "filled": false
-        }
-      ],
-      "parking_full_eta": null,
-      "recommended_arrival": "13:00",
-      "facilities": [
-        {
-          "type": "음수대",
-          "place": "만남의광장",
-          "detail": "",
-          "lat": 37.517199,
-          "lng": 127.129668,
-          "distance_m": 321
-        },
-        {
-          "type": "음수대",
-          "place": "야생화학습장",
-          "detail": "배드민턴장",
-          "lat": 37.51779,
-          "lng": 127.121585,
-          "distance_m": 568
-        },
-        {
-          "type": "음수대",
-          "place": "조각공원",
-          "detail": "",
-          "lat": 37.516695,
-          "lng": 127.120899,
-          "distance_m": 573
-        },
-        {
-          "type": "화장실",
-          "place": "실내테니스장",
-          "detail": "실내 테니스장 근처",
-          "lat": 37.514078,
-          "lng": 127.127641,
-          "distance_m": 129
-        },
-        {
-          "type": "화장실",
-          "place": "만남의광장",
-          "detail": "제일제면소 건물 뒤쪽",
-          "lat": 37.516936,
-          "lng": 127.128278,
-          "distance_m": 224
-        },
-        {
-          "type": "화장실",
-          "place": "KSPO DOME(올림픽 체조경기장)",
-          "detail": "2-1 게이트 내부",
-          "lat": 37.518666,
-          "lng": 127.127104,
-          "distance_m": 391
-        },
-        {
-          "type": "자판기",
-          "place": "올림픽홀(뮤즈라이브)",
-          "detail": "ticket box 근처",
-          "lat": 37.515388,
-          "lng": 127.127135,
-          "distance_m": 26
-        },
-        {
-          "type": "자판기",
-          "place": "3대3농구장",
-          "detail": "",
-          "lat": 37.516109,
-          "lng": 127.128331,
-          "distance_m": 152
-        },
-        {
-          "type": "자판기",
-          "place": "장미광장",
-          "detail": "광장 근처",
-          "lat": 37.512786,
-          "lng": 127.127032,
-          "distance_m": 263
-        },
-        {
-          "type": "간이편의점",
-          "place": "만남의광장",
-          "detail": "",
-          "lat": 37.516403,
-          "lng": 127.130016,
-          "distance_m": 292
-        },
-        {
-          "type": "간이편의점",
-          "place": "SK핸드볼경기장(올림픽펜싱경기장)",
-          "detail": "2-4게이트 앞",
-          "lat": 37.51798,
-          "lng": 127.126616,
-          "distance_m": 317
-        },
-        {
-          "type": "간이편의점",
-          "place": "88마당",
-          "detail": "우리금융아트홀 방향",
-          "lat": 37.517714,
-          "lng": 127.124847,
-          "distance_m": 347
-        }
-      ]
-    },
     {
       "id": "PF293285",
       "title": "최현우 30주년 기념 공연: LEGACY",
@@ -373,36 +27,36 @@
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": 6.0,
+        "peak_feel": 2.3,
         "peak_time": "18:00"
       },
       "hourly": [
         {
           "time": "17:00",
-          "temp": 6.7,
+          "temp": 6.0,
           "humidity": 80,
-          "wind": 1.0,
-          "feel": 6.7,
+          "wind": 3.6,
+          "feel": 3.3,
           "level": "safe",
-          "filled": true
+          "filled": false
         },
         {
           "time": "18:00",
-          "temp": 6.0,
+          "temp": 5.0,
           "humidity": 80,
-          "wind": 1.0,
-          "feel": 6.0,
+          "wind": 3.2,
+          "feel": 2.3,
           "level": "safe",
           "filled": false
         },
         {
           "time": "19:00",
-          "temp": 6.0,
+          "temp": 5.0,
           "humidity": 80,
-          "wind": 1.0,
-          "feel": 6.0,
+          "wind": 3.2,
+          "feel": 2.3,
           "level": "safe",
-          "filled": true
+          "filled": false
         }
       ],
       "parking_full_eta": null,
