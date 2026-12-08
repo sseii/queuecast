@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-08T05:20:36+09:00",
-  "weather_base": "2026-12-08T05:00:00+09:00",
+  "generated_at": "2026-12-08T17:20:31+09:00",
+  "weather_base": "2026-12-08T17:00:00+09:00",
   "weather_source": "기상청 단기예보 (격자 nx=62, ny=126 송파구)",
   "show_source": "KOPIS 공연목록",
   "stale": false,
@@ -27,34 +27,34 @@
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": 3.7,
+        "peak_feel": 3.6,
         "peak_time": "19:00"
       },
       "hourly": [
         {
           "time": "17:00",
           "temp": 7.0,
-          "humidity": 75,
-          "wind": 3.0,
-          "feel": 4.9,
+          "humidity": 70,
+          "wind": 2.9,
+          "feel": 5.0,
           "level": "safe",
           "filled": false
         },
         {
           "time": "18:00",
-          "temp": 6.0,
-          "humidity": 75,
-          "wind": 2.9,
-          "feel": 3.8,
+          "temp": 7.0,
+          "humidity": 70,
+          "wind": 3.1,
+          "feel": 4.8,
           "level": "safe",
           "filled": false
         },
         {
           "time": "19:00",
           "temp": 6.0,
-          "humidity": 80,
-          "wind": 3.0,
-          "feel": 3.7,
+          "humidity": 75,
+          "wind": 3.2,
+          "feel": 3.6,
           "level": "safe",
           "filled": false
         }
@@ -182,25 +182,25 @@
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": 4.8,
-        "peak_time": "18:00"
+        "peak_feel": 5.2,
+        "peak_time": "19:00"
       },
       "hourly": [
         {
           "time": "17:00",
           "temp": 7.0,
           "humidity": 85,
-          "wind": 1.7,
-          "feel": 6.0,
+          "wind": 1.5,
+          "feel": 6.2,
           "level": "safe",
           "filled": false
         },
         {
           "time": "18:00",
-          "temp": 6.0,
+          "temp": 7.0,
           "humidity": 85,
-          "wind": 1.7,
-          "feel": 4.8,
+          "wind": 1.6,
+          "feel": 6.1,
           "level": "safe",
           "filled": false
         },
@@ -208,8 +208,8 @@
           "time": "19:00",
           "temp": 6.0,
           "humidity": 85,
-          "wind": 1.2,
-          "feel": 6.0,
+          "wind": 1.4,
+          "feel": 5.2,
           "level": "safe",
           "filled": false
         }
@@ -337,36 +337,36 @@
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": 5.3,
+        "peak_feel": 6.0,
         "peak_time": "19:00"
       },
       "hourly": [
         {
           "time": "17:00",
-          "temp": 7.0,
-          "humidity": 72,
-          "wind": 1.0,
-          "feel": 7.0,
+          "temp": 8.0,
+          "humidity": 70,
+          "wind": 1.3,
+          "feel": 7.6,
           "level": "safe",
-          "filled": true
+          "filled": false
         },
         {
           "time": "18:00",
-          "temp": 6.0,
+          "temp": 7.0,
           "humidity": 75,
-          "wind": 1.0,
-          "feel": 6.0,
+          "wind": 0.9,
+          "feel": 7.0,
           "level": "safe",
           "filled": false
         },
         {
           "time": "19:00",
-          "temp": 5.3,
-          "humidity": 77,
-          "wind": 1.0,
-          "feel": 5.3,
+          "temp": 6.0,
+          "humidity": 75,
+          "wind": 0.8,
+          "feel": 6.0,
           "level": "safe",
-          "filled": true
+          "filled": false
         }
       ],
       "parking_full_eta": null,
@@ -492,36 +492,36 @@
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": 5.3,
+        "peak_feel": 6.0,
         "peak_time": "19:00"
       },
       "hourly": [
         {
           "time": "17:00",
-          "temp": 7.0,
-          "humidity": 72,
-          "wind": 1.0,
-          "feel": 7.0,
+          "temp": 8.0,
+          "humidity": 70,
+          "wind": 1.3,
+          "feel": 7.6,
           "level": "safe",
-          "filled": true
+          "filled": false
         },
         {
           "time": "18:00",
-          "temp": 6.0,
+          "temp": 7.0,
           "humidity": 75,
-          "wind": 1.0,
-          "feel": 6.0,
+          "wind": 0.9,
+          "feel": 7.0,
           "level": "safe",
           "filled": false
         },
         {
           "time": "19:00",
-          "temp": 5.3,
-          "humidity": 77,
-          "wind": 1.0,
-          "feel": 5.3,
+          "temp": 6.0,
+          "humidity": 75,
+          "wind": 0.8,
+          "feel": 6.0,
           "level": "safe",
-          "filled": true
+          "filled": false
         }
       ],
       "parking_full_eta": null,
