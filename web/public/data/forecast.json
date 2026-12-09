@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-09T08:20:31+09:00",
-  "weather_base": "2026-12-09T08:00:00+09:00",
+  "generated_at": "2026-12-09T11:20:35+09:00",
+  "weather_base": "2026-12-09T11:00:00+09:00",
   "weather_source": "기상청 단기예보 (격자 nx=62, ny=126 송파구)",
   "show_source": "KOPIS 공연목록",
   "stale": false,
@@ -27,7 +27,7 @@
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": 3.6,
+        "peak_feel": 3.7,
         "peak_time": "18:00"
       },
       "hourly": [
@@ -35,7 +35,7 @@
           "time": "17:00",
           "temp": 7.0,
           "humidity": 75,
-          "wind": 2.9,
+          "wind": 2.8,
           "feel": 5.0,
           "level": "safe",
           "filled": false
@@ -44,8 +44,8 @@
           "time": "18:00",
           "temp": 6.0,
           "humidity": 75,
-          "wind": 3.1,
-          "feel": 3.6,
+          "wind": 3.0,
+          "feel": 3.7,
           "level": "safe",
           "filled": false
         },
@@ -53,8 +53,8 @@
           "time": "19:00",
           "temp": 6.0,
           "humidity": 75,
-          "wind": 2.7,
-          "feel": 3.9,
+          "wind": 2.6,
+          "feel": 4.0,
           "level": "safe",
           "filled": false
         }
