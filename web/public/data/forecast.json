@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-11T08:20:29+09:00",
-  "weather_base": "2026-12-11T08:00:00+09:00",
+  "generated_at": "2026-12-11T11:20:29+09:00",
+  "weather_base": "2026-12-11T11:00:00+09:00",
   "weather_source": "기상청 단기예보 (격자 nx=62, ny=126 송파구)",
   "show_source": "KOPIS 공연목록",
   "stale": false,
