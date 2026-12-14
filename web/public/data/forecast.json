@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-14T17:20:25+09:00",
-  "weather_base": "2026-12-14T17:00:00+09:00",
+  "generated_at": "2026-12-15T02:16:22+09:00",
+  "weather_base": "2026-12-15T02:00:00+09:00",
   "weather_source": "기상청 단기예보 (격자 nx=62, ny=126 송파구)",
   "show_source": "KOPIS 공연목록",
   "stale": false,
@@ -27,7 +27,7 @@
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": 5.2,
+        "peak_feel": 6.0,
         "peak_time": "18:00"
       },
       "hourly": [
@@ -35,8 +35,8 @@
           "time": "17:00",
           "temp": 7.0,
           "humidity": 85,
-          "wind": 1.5,
-          "feel": 6.2,
+          "wind": 1.1,
+          "feel": 7.0,
           "level": "safe",
           "filled": false
         },
@@ -44,8 +44,8 @@
           "time": "18:00",
           "temp": 6.0,
           "humidity": 90,
-          "wind": 1.4,
-          "feel": 5.2,
+          "wind": 1.0,
+          "feel": 6.0,
           "level": "safe",
           "filled": false
         },
@@ -53,8 +53,8 @@
           "time": "19:00",
           "temp": 6.0,
           "humidity": 90,
-          "wind": 1.4,
-          "feel": 5.2,
+          "wind": 1.0,
+          "feel": 6.0,
           "level": "safe",
           "filled": false
         }
@@ -182,7 +182,7 @@
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": 1.8,
+        "peak_feel": 2.2,
         "peak_time": "18:00"
       },
       "hourly": [
@@ -190,8 +190,8 @@
           "time": "17:00",
           "temp": 5.0,
           "humidity": 70,
-          "wind": 3.3,
-          "feel": 2.3,
+          "wind": 3.0,
+          "feel": 2.5,
           "level": "safe",
           "filled": false
         },
@@ -199,8 +199,8 @@
           "time": "18:00",
           "temp": 4.0,
           "humidity": 70,
-          "wind": 2.4,
-          "feel": 1.8,
+          "wind": 2.0,
+          "feel": 2.2,
           "level": "safe",
           "filled": false
         },
@@ -208,7 +208,7 @@
           "time": "19:00",
           "temp": 4.0,
           "humidity": 75,
-          "wind": 1.1,
+          "wind": 0.8,
           "feel": 4.0,
           "level": "safe",
           "filled": false
@@ -329,20 +329,48 @@
         "end": "19:00"
       },
       "season": "winter",
-      "forecast_available": false,
-      "data_status": null,
+      "forecast_available": true,
+      "data_status": "ok",
       "expected_audience": 15000,
       "scale": "large",
-      "exposed_people": null,
+      "exposed_people": 0,
       "actual_audience": null,
       "risk": {
-        "level": null,
-        "peak_feel": null,
-        "peak_time": null
+        "level": "safe",
+        "peak_feel": 0.3,
+        "peak_time": "19:00"
       },
-      "hourly": [],
+      "hourly": [
+        {
+          "time": "17:00",
+          "temp": 1.7,
+          "humidity": 47,
+          "wind": 1.0,
+          "feel": 1.7,
+          "level": "safe",
+          "filled": true
+        },
+        {
+          "time": "18:00",
+          "temp": 1.0,
+          "humidity": 50,
+          "wind": 1.0,
+          "feel": 1.0,
+          "level": "safe",
+          "filled": false
+        },
+        {
+          "time": "19:00",
+          "temp": 0.3,
+          "humidity": 50,
+          "wind": 1.0,
+          "feel": 0.3,
+          "level": "safe",
+          "filled": true
+        }
+      ],
       "parking_full_eta": null,
-      "recommended_arrival": null,
+      "recommended_arrival": "17:00",
       "facilities": [
         {
           "type": "음수대",
@@ -456,20 +484,48 @@
         "end": "19:30"
       },
       "season": "winter",
-      "forecast_available": false,
-      "data_status": null,
+      "forecast_available": true,
+      "data_status": "ok",
       "expected_audience": 1200,
       "scale": "small",
-      "exposed_people": null,
+      "exposed_people": 0,
       "actual_audience": null,
       "risk": {
-        "level": null,
-        "peak_feel": null,
-        "peak_time": null
+        "level": "safe",
+        "peak_feel": 0.3,
+        "peak_time": "19:00"
       },
-      "hourly": [],
+      "hourly": [
+        {
+          "time": "17:00",
+          "temp": 1.7,
+          "humidity": 47,
+          "wind": 1.0,
+          "feel": 1.7,
+          "level": "safe",
+          "filled": true
+        },
+        {
+          "time": "18:00",
+          "temp": 1.0,
+          "humidity": 50,
+          "wind": 1.0,
+          "feel": 1.0,
+          "level": "safe",
+          "filled": false
+        },
+        {
+          "time": "19:00",
+          "temp": 0.3,
+          "humidity": 50,
+          "wind": 1.0,
+          "feel": 0.3,
+          "level": "safe",
+          "filled": true
+        }
+      ],
       "parking_full_eta": null,
-      "recommended_arrival": null,
+      "recommended_arrival": "17:30",
       "facilities": [
         {
           "type": "음수대",
@@ -583,20 +639,48 @@
         "end": "19:30"
       },
       "season": "winter",
-      "forecast_available": false,
-      "data_status": null,
+      "forecast_available": true,
+      "data_status": "ok",
       "expected_audience": 6500,
       "scale": "medium",
-      "exposed_people": null,
+      "exposed_people": 0,
       "actual_audience": null,
       "risk": {
-        "level": null,
-        "peak_feel": null,
-        "peak_time": null
+        "level": "safe",
+        "peak_feel": 0.3,
+        "peak_time": "19:00"
       },
-      "hourly": [],
+      "hourly": [
+        {
+          "time": "17:00",
+          "temp": 1.7,
+          "humidity": 47,
+          "wind": 1.0,
+          "feel": 1.7,
+          "level": "safe",
+          "filled": true
+        },
+        {
+          "time": "18:00",
+          "temp": 1.0,
+          "humidity": 50,
+          "wind": 1.0,
+          "feel": 1.0,
+          "level": "safe",
+          "filled": false
+        },
+        {
+          "time": "19:00",
+          "temp": 0.3,
+          "humidity": 50,
+          "wind": 1.0,
+          "feel": 0.3,
+          "level": "safe",
+          "filled": true
+        }
+      ],
       "parking_full_eta": null,
-      "recommended_arrival": null,
+      "recommended_arrival": "17:30",
       "facilities": [
         {
           "type": "음수대",
@@ -710,20 +794,48 @@
         "end": "20:00"
       },
       "season": "winter",
-      "forecast_available": false,
-      "data_status": null,
+      "forecast_available": true,
+      "data_status": "ok",
       "expected_audience": 3000,
       "scale": "small",
-      "exposed_people": null,
+      "exposed_people": 0,
       "actual_audience": null,
       "risk": {
-        "level": null,
-        "peak_feel": null,
-        "peak_time": null
+        "level": "safe",
+        "peak_feel": -0.3,
+        "peak_time": "20:00"
       },
-      "hourly": [],
+      "hourly": [
+        {
+          "time": "18:00",
+          "temp": 1.0,
+          "humidity": 50,
+          "wind": 1.0,
+          "feel": 1.0,
+          "level": "safe",
+          "filled": false
+        },
+        {
+          "time": "19:00",
+          "temp": 0.3,
+          "humidity": 50,
+          "wind": 1.0,
+          "feel": 0.3,
+          "level": "safe",
+          "filled": true
+        },
+        {
+          "time": "20:00",
+          "temp": -0.3,
+          "humidity": 50,
+          "wind": 1.0,
+          "feel": -0.3,
+          "level": "safe",
+          "filled": true
+        }
+      ],
       "parking_full_eta": null,
-      "recommended_arrival": null,
+      "recommended_arrival": "18:00",
       "facilities": [
         {
           "type": "음수대",
