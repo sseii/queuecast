@@ -1,183 +1,10 @@
 {
-  "generated_at": "2026-12-19T11:38:45+09:00",
-  "weather_base": "2026-12-19T11:00:00+09:00",
+  "generated_at": "2026-12-19T17:20:33+09:00",
+  "weather_base": "2026-12-19T17:00:00+09:00",
   "weather_source": "기상청 단기예보 (격자 nx=62, ny=126 송파구)",
   "show_source": "KOPIS 공연목록",
-  "stale": true,
+  "stale": false,
   "shows": [
-    {
-      "id": "PF293285",
-      "title": "최현우 30주년 기념 공연: LEGACY",
-      "genre": "서커스/마술",
-      "venue": "우리금융아트홀",
-      "date": "2026-12-19",
-      "start_time": "15:00",
-      "day_type": "weekend",
-      "foreign_audience": null,
-      "wait_window": {
-        "start": "11:00",
-        "end": "15:00"
-      },
-      "season": "winter",
-      "forecast_available": true,
-      "data_status": "ok",
-      "expected_audience": 1200,
-      "scale": "small",
-      "exposed_people": 0,
-      "actual_audience": null,
-      "risk": {
-        "level": "safe",
-        "peak_feel": -3.6,
-        "peak_time": "11:00"
-      },
-      "hourly": [
-        {
-          "time": "11:00",
-          "temp": 0.0,
-          "humidity": 50,
-          "wind": 3.1,
-          "feel": -3.6,
-          "level": "safe",
-          "filled": false
-        },
-        {
-          "time": "12:00",
-          "temp": 1.0,
-          "humidity": 45,
-          "wind": 3.2,
-          "feel": -2.5,
-          "level": "safe",
-          "filled": false
-        },
-        {
-          "time": "13:00",
-          "temp": 2.0,
-          "humidity": 40,
-          "wind": 3.1,
-          "feel": -1.2,
-          "level": "safe",
-          "filled": false
-        },
-        {
-          "time": "14:00",
-          "temp": 3.0,
-          "humidity": 40,
-          "wind": 3.3,
-          "feel": -0.1,
-          "level": "safe",
-          "filled": false
-        },
-        {
-          "time": "15:00",
-          "temp": 3.0,
-          "humidity": 40,
-          "wind": 3.1,
-          "feel": 0.0,
-          "level": "safe",
-          "filled": false
-        }
-      ],
-      "parking_full_eta": "13:00",
-      "recommended_arrival": "11:00",
-      "facilities": [
-        {
-          "type": "음수대",
-          "place": "야생화학습장",
-          "detail": "배드민턴장",
-          "lat": 37.51779,
-          "lng": 127.121585,
-          "distance_m": 305
-        },
-        {
-          "type": "음수대",
-          "place": "조각공원",
-          "detail": "",
-          "lat": 37.516695,
-          "lng": 127.120899,
-          "distance_m": 374
-        },
-        {
-          "type": "음수대",
-          "place": "만남의광장",
-          "detail": "",
-          "lat": 37.517199,
-          "lng": 127.129668,
-          "distance_m": 411
-        },
-        {
-          "type": "화장실",
-          "place": "88마당",
-          "detail": "야생화학습장 가는길",
-          "lat": 37.51878,
-          "lng": 127.123452,
-          "distance_m": 201
-        },
-        {
-          "type": "화장실",
-          "place": "KSPO DOME(올림픽 체조경기장)",
-          "detail": "2-1 게이트 내부",
-          "lat": 37.518666,
-          "lng": 127.127104,
-          "distance_m": 227
-        },
-        {
-          "type": "화장실",
-          "place": "KSPO DOME(올림픽 체조경기장)",
-          "detail": "2-3게이트 내부",
-          "lat": 37.519598,
-          "lng": 127.126782,
-          "distance_m": 283
-        },
-        {
-          "type": "자판기",
-          "place": "우리금융아트홀(올림픽역도경기장)",
-          "detail": "아트홀 근처",
-          "lat": 37.517494,
-          "lng": 127.125081,
-          "distance_m": 6
-        },
-        {
-          "type": "자판기",
-          "place": "SK핸드볼경기장(올림픽펜싱경기장)",
-          "detail": "2-3게이트 앞",
-          "lat": 37.517897,
-          "lng": 127.126388,
-          "distance_m": 130
-        },
-        {
-          "type": "자판기",
-          "place": "88마당",
-          "detail": "놀이시설 앞",
-          "lat": 37.517988,
-          "lng": 127.123632,
-          "distance_m": 136
-        },
-        {
-          "type": "간이편의점",
-          "place": "88마당",
-          "detail": "우리금융아트홀 방향",
-          "lat": 37.517714,
-          "lng": 127.124847,
-          "distance_m": 32
-        },
-        {
-          "type": "간이편의점",
-          "place": "SK핸드볼경기장(올림픽펜싱경기장)",
-          "detail": "2-4게이트 앞",
-          "lat": 37.51798,
-          "lng": 127.126616,
-          "distance_m": 152
-        },
-        {
-          "type": "간이편의점",
-          "place": "88호수수변무대",
-          "detail": "",
-          "lat": 37.520605,
-          "lng": 127.12561,
-          "distance_m": 353
-        }
-      ]
-    },
     {
       "id": "PF304645",
       "title": "자우림 단독 콘서트: MIDNIGHT EXPRESS [서울]",
@@ -193,59 +20,23 @@
       },
       "season": "winter",
       "forecast_available": true,
-      "data_status": "ok",
+      "data_status": "partial",
       "expected_audience": 3000,
       "scale": "small",
       "exposed_people": 0,
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": -2.7,
+        "peak_feel": -2.9,
         "peak_time": "18:00"
       },
       "hourly": [
         {
-          "time": "14:00",
-          "temp": 3.0,
-          "humidity": 40,
-          "wind": 3.3,
-          "feel": -0.1,
-          "level": "safe",
-          "filled": false
-        },
-        {
-          "time": "15:00",
-          "temp": 3.0,
-          "humidity": 40,
-          "wind": 3.1,
-          "feel": 0.0,
-          "level": "safe",
-          "filled": false
-        },
-        {
-          "time": "16:00",
-          "temp": 2.0,
-          "humidity": 40,
-          "wind": 2.6,
-          "feel": -0.8,
-          "level": "safe",
-          "filled": false
-        },
-        {
-          "time": "17:00",
-          "temp": 1.0,
-          "humidity": 45,
-          "wind": 2.2,
-          "feel": -1.5,
-          "level": "safe",
-          "filled": false
-        },
-        {
           "time": "18:00",
           "temp": 0.0,
-          "humidity": 50,
-          "wind": 2.2,
-          "feel": -2.7,
+          "humidity": 45,
+          "wind": 2.4,
+          "feel": -2.9,
           "level": "safe",
           "filled": false
         }
@@ -366,59 +157,23 @@
       },
       "season": "winter",
       "forecast_available": true,
-      "data_status": "ok",
+      "data_status": "partial",
       "expected_audience": 15000,
       "scale": "large",
       "exposed_people": 0,
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": -2.7,
+        "peak_feel": -2.9,
         "peak_time": "18:00"
       },
       "hourly": [
         {
-          "time": "14:00",
-          "temp": 3.0,
-          "humidity": 40,
-          "wind": 3.3,
-          "feel": -0.1,
-          "level": "safe",
-          "filled": false
-        },
-        {
-          "time": "15:00",
-          "temp": 3.0,
-          "humidity": 40,
-          "wind": 3.1,
-          "feel": 0.0,
-          "level": "safe",
-          "filled": false
-        },
-        {
-          "time": "16:00",
-          "temp": 2.0,
-          "humidity": 40,
-          "wind": 2.6,
-          "feel": -0.8,
-          "level": "safe",
-          "filled": false
-        },
-        {
-          "time": "17:00",
-          "temp": 1.0,
-          "humidity": 45,
-          "wind": 2.2,
-          "feel": -1.5,
-          "level": "safe",
-          "filled": false
-        },
-        {
           "time": "18:00",
           "temp": 0.0,
-          "humidity": 50,
-          "wind": 2.2,
-          "feel": -2.7,
+          "humidity": 45,
+          "wind": 2.4,
+          "feel": -2.9,
           "level": "safe",
           "filled": false
         }
@@ -539,59 +294,23 @@
       },
       "season": "winter",
       "forecast_available": true,
-      "data_status": "ok",
+      "data_status": "partial",
       "expected_audience": 6500,
       "scale": "medium",
       "exposed_people": 0,
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": -2.7,
+        "peak_feel": -2.9,
         "peak_time": "18:00"
       },
       "hourly": [
         {
-          "time": "14:00",
-          "temp": 3.0,
-          "humidity": 40,
-          "wind": 3.3,
-          "feel": -0.1,
-          "level": "safe",
-          "filled": false
-        },
-        {
-          "time": "15:00",
-          "temp": 3.0,
-          "humidity": 40,
-          "wind": 3.1,
-          "feel": 0.0,
-          "level": "safe",
-          "filled": false
-        },
-        {
-          "time": "16:00",
-          "temp": 2.0,
-          "humidity": 40,
-          "wind": 2.6,
-          "feel": -0.8,
-          "level": "safe",
-          "filled": false
-        },
-        {
-          "time": "17:00",
-          "temp": 1.0,
-          "humidity": 45,
-          "wind": 2.2,
-          "feel": -1.5,
-          "level": "safe",
-          "filled": false
-        },
-        {
           "time": "18:00",
           "temp": 0.0,
-          "humidity": 50,
-          "wind": 2.2,
-          "feel": -2.7,
+          "humidity": 45,
+          "wind": 2.4,
+          "feel": -2.9,
           "level": "safe",
           "filled": false
         }
@@ -719,16 +438,16 @@
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": -2.7,
-        "peak_time": "11:00"
+        "peak_feel": -4.5,
+        "peak_time": "10:00"
       },
       "hourly": [
         {
           "time": "10:00",
           "temp": -2.0,
           "humidity": 55,
-          "wind": 0.9,
-          "feel": -2.0,
+          "wind": 1.8,
+          "feel": -4.5,
           "level": "safe",
           "filled": false
         },
@@ -736,8 +455,8 @@
           "time": "11:00",
           "temp": -1.0,
           "humidity": 55,
-          "wind": 1.4,
-          "feel": -2.7,
+          "wind": 1.5,
+          "feel": -2.9,
           "level": "safe",
           "filled": false
         },
@@ -745,8 +464,8 @@
           "time": "12:00",
           "temp": 1.0,
           "humidity": 50,
-          "wind": 1.5,
-          "feel": -0.6,
+          "wind": 1.8,
+          "feel": -1.1,
           "level": "safe",
           "filled": false
         },
@@ -754,8 +473,8 @@
           "time": "13:00",
           "temp": 2.0,
           "humidity": 55,
-          "wind": 1.3,
-          "feel": 0.8,
+          "wind": 2.0,
+          "feel": -0.1,
           "level": "safe",
           "filled": false
         },
@@ -763,8 +482,8 @@
           "time": "14:00",
           "temp": 3.0,
           "humidity": 55,
-          "wind": 1.5,
-          "feel": 1.7,
+          "wind": 1.9,
+          "feel": 1.1,
           "level": "safe",
           "filled": false
         }
@@ -892,7 +611,7 @@
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": 0.8,
+        "peak_feel": -0.1,
         "peak_time": "13:00"
       },
       "hourly": [
@@ -900,8 +619,8 @@
           "time": "13:00",
           "temp": 2.0,
           "humidity": 55,
-          "wind": 1.3,
-          "feel": 0.8,
+          "wind": 2.0,
+          "feel": -0.1,
           "level": "safe",
           "filled": false
         },
@@ -909,8 +628,8 @@
           "time": "14:00",
           "temp": 3.0,
           "humidity": 55,
-          "wind": 1.5,
-          "feel": 1.7,
+          "wind": 1.9,
+          "feel": 1.1,
           "level": "safe",
           "filled": false
         },
@@ -927,8 +646,8 @@
           "time": "16:00",
           "temp": 3.0,
           "humidity": 60,
-          "wind": 1.6,
-          "feel": 1.5,
+          "wind": 1.4,
+          "feel": 1.8,
           "level": "safe",
           "filled": false
         },
@@ -936,8 +655,8 @@
           "time": "17:00",
           "temp": 2.0,
           "humidity": 70,
-          "wind": 1.3,
-          "feel": 0.8,
+          "wind": 1.2,
+          "feel": 2.0,
           "level": "safe",
           "filled": false
         }
@@ -1065,7 +784,7 @@
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": 0.8,
+        "peak_feel": -0.1,
         "peak_time": "13:00"
       },
       "hourly": [
@@ -1073,8 +792,8 @@
           "time": "13:00",
           "temp": 2.0,
           "humidity": 55,
-          "wind": 1.3,
-          "feel": 0.8,
+          "wind": 2.0,
+          "feel": -0.1,
           "level": "safe",
           "filled": false
         },
@@ -1082,8 +801,8 @@
           "time": "14:00",
           "temp": 3.0,
           "humidity": 55,
-          "wind": 1.5,
-          "feel": 1.7,
+          "wind": 1.9,
+          "feel": 1.1,
           "level": "safe",
           "filled": false
         },
@@ -1100,8 +819,8 @@
           "time": "16:00",
           "temp": 3.0,
           "humidity": 60,
-          "wind": 1.6,
-          "feel": 1.5,
+          "wind": 1.4,
+          "feel": 1.8,
           "level": "safe",
           "filled": false
         },
@@ -1109,8 +828,8 @@
           "time": "17:00",
           "temp": 2.0,
           "humidity": 70,
-          "wind": 1.3,
-          "feel": 0.8,
+          "wind": 1.2,
+          "feel": 2.0,
           "level": "safe",
           "filled": false
         }
@@ -1238,7 +957,7 @@
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": 0.8,
+        "peak_feel": -0.1,
         "peak_time": "13:00"
       },
       "hourly": [
@@ -1246,8 +965,8 @@
           "time": "13:00",
           "temp": 2.0,
           "humidity": 55,
-          "wind": 1.3,
-          "feel": 0.8,
+          "wind": 2.0,
+          "feel": -0.1,
           "level": "safe",
           "filled": false
         },
@@ -1255,8 +974,8 @@
           "time": "14:00",
           "temp": 3.0,
           "humidity": 55,
-          "wind": 1.5,
-          "feel": 1.7,
+          "wind": 1.9,
+          "feel": 1.1,
           "level": "safe",
           "filled": false
         },
@@ -1273,8 +992,8 @@
           "time": "16:00",
           "temp": 3.0,
           "humidity": 60,
-          "wind": 1.6,
-          "feel": 1.5,
+          "wind": 1.4,
+          "feel": 1.8,
           "level": "safe",
           "filled": false
         },
@@ -1282,8 +1001,8 @@
           "time": "17:00",
           "temp": 2.0,
           "humidity": 70,
-          "wind": 1.3,
-          "feel": 0.8,
+          "wind": 1.2,
+          "feel": 2.0,
           "level": "safe",
           "filled": false
         }
