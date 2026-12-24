@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-24T14:20:34+09:00",
-  "weather_base": "2026-12-24T14:00:00+09:00",
+  "generated_at": "2026-12-24T17:20:36+09:00",
+  "weather_base": "2026-12-24T17:00:00+09:00",
   "weather_source": "기상청 단기예보 (격자 nx=62, ny=126 송파구)",
   "show_source": "KOPIS 공연목록",
   "stale": false,
@@ -20,41 +20,32 @@
       },
       "season": "winter",
       "forecast_available": true,
-      "data_status": "ok",
+      "data_status": "partial",
       "expected_audience": 1200,
       "scale": "small",
       "exposed_people": 0,
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": 3.0,
+        "peak_feel": 4.0,
         "peak_time": "19:00"
       },
       "hourly": [
         {
-          "time": "17:00",
+          "time": "18:00",
           "temp": 5.0,
-          "humidity": 65,
-          "wind": 0.3,
+          "humidity": 70,
+          "wind": 0.9,
           "feel": 5.0,
           "level": "safe",
           "filled": false
         },
         {
-          "time": "18:00",
+          "time": "19:00",
           "temp": 4.0,
           "humidity": 70,
-          "wind": 0.2,
+          "wind": 1.0,
           "feel": 4.0,
-          "level": "safe",
-          "filled": false
-        },
-        {
-          "time": "19:00",
-          "temp": 3.0,
-          "humidity": 70,
-          "wind": 0.5,
-          "feel": 3.0,
           "level": "safe",
           "filled": false
         }
@@ -175,41 +166,32 @@
       },
       "season": "winter",
       "forecast_available": true,
-      "data_status": "ok",
+      "data_status": "partial",
       "expected_audience": 15000,
       "scale": "large",
       "exposed_people": 0,
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": 3.0,
+        "peak_feel": 4.0,
         "peak_time": "19:00"
       },
       "hourly": [
         {
-          "time": "17:00",
+          "time": "18:00",
           "temp": 5.0,
-          "humidity": 65,
-          "wind": 0.3,
+          "humidity": 70,
+          "wind": 0.9,
           "feel": 5.0,
           "level": "safe",
           "filled": false
         },
         {
-          "time": "18:00",
+          "time": "19:00",
           "temp": 4.0,
           "humidity": 70,
-          "wind": 0.2,
+          "wind": 1.0,
           "feel": 4.0,
-          "level": "safe",
-          "filled": false
-        },
-        {
-          "time": "19:00",
-          "temp": 3.0,
-          "humidity": 70,
-          "wind": 0.5,
-          "feel": 3.0,
           "level": "safe",
           "filled": false
         }
@@ -337,34 +319,34 @@
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": 3.0,
+        "peak_feel": 4.0,
         "peak_time": "19:00"
       },
       "hourly": [
         {
           "time": "18:00",
-          "temp": 4.0,
+          "temp": 5.0,
           "humidity": 70,
-          "wind": 0.2,
-          "feel": 4.0,
+          "wind": 0.9,
+          "feel": 5.0,
           "level": "safe",
           "filled": false
         },
         {
           "time": "19:00",
-          "temp": 3.0,
+          "temp": 4.0,
           "humidity": 70,
-          "wind": 0.5,
-          "feel": 3.0,
+          "wind": 1.0,
+          "feel": 4.0,
           "level": "safe",
           "filled": false
         },
         {
           "time": "20:00",
-          "temp": 3.0,
+          "temp": 4.0,
           "humidity": 75,
-          "wind": 0.6,
-          "feel": 3.0,
+          "wind": 0.1,
+          "feel": 4.0,
           "level": "safe",
           "filled": false
         }
@@ -492,7 +474,7 @@
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": -5.6,
+        "peak_feel": -5.9,
         "peak_time": "17:00"
       },
       "hourly": [
@@ -500,15 +482,15 @@
           "time": "13:00",
           "temp": 2.0,
           "humidity": 50,
-          "wind": 5.1,
-          "feel": -2.5,
+          "wind": 5.3,
+          "feel": -2.6,
           "level": "safe",
           "filled": false
         },
         {
           "time": "14:00",
           "temp": 2.0,
-          "humidity": 50,
+          "humidity": 45,
           "wind": 5.4,
           "feel": -2.6,
           "level": "safe",
@@ -518,8 +500,8 @@
           "time": "15:00",
           "temp": 2.0,
           "humidity": 45,
-          "wind": 5.1,
-          "feel": -2.5,
+          "wind": 5.4,
+          "feel": -2.6,
           "level": "safe",
           "filled": false
         },
@@ -527,17 +509,17 @@
           "time": "16:00",
           "temp": 1.0,
           "humidity": 45,
-          "wind": 4.9,
-          "feel": -3.6,
+          "wind": 5.2,
+          "feel": -3.8,
           "level": "safe",
           "filled": false
         },
         {
           "time": "17:00",
           "temp": -1.0,
-          "humidity": 50,
-          "wind": 4.1,
-          "feel": -5.6,
+          "humidity": 45,
+          "wind": 4.6,
+          "feel": -5.9,
           "level": "safe",
           "filled": false
         }
@@ -665,14 +647,14 @@
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": -8.1,
+        "peak_feel": -8.4,
         "peak_time": "18:00"
       },
       "hourly": [
         {
           "time": "14:00",
           "temp": 2.0,
-          "humidity": 50,
+          "humidity": 45,
           "wind": 5.4,
           "feel": -2.6,
           "level": "safe",
@@ -682,8 +664,8 @@
           "time": "15:00",
           "temp": 2.0,
           "humidity": 45,
-          "wind": 5.1,
-          "feel": -2.5,
+          "wind": 5.4,
+          "feel": -2.6,
           "level": "safe",
           "filled": false
         },
@@ -691,17 +673,17 @@
           "time": "16:00",
           "temp": 1.0,
           "humidity": 45,
-          "wind": 4.9,
-          "feel": -3.6,
+          "wind": 5.2,
+          "feel": -3.8,
           "level": "safe",
           "filled": false
         },
         {
           "time": "17:00",
           "temp": -1.0,
-          "humidity": 50,
-          "wind": 4.1,
-          "feel": -5.6,
+          "humidity": 45,
+          "wind": 4.6,
+          "feel": -5.9,
           "level": "safe",
           "filled": false
         },
@@ -709,8 +691,8 @@
           "time": "18:00",
           "temp": -3.0,
           "humidity": 50,
-          "wind": 4.2,
-          "feel": -8.1,
+          "wind": 4.6,
+          "feel": -8.4,
           "level": "safe",
           "filled": false
         }
@@ -838,14 +820,14 @@
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": -8.1,
+        "peak_feel": -8.4,
         "peak_time": "18:00"
       },
       "hourly": [
         {
           "time": "14:00",
           "temp": 2.0,
-          "humidity": 50,
+          "humidity": 45,
           "wind": 5.4,
           "feel": -2.6,
           "level": "safe",
@@ -855,8 +837,8 @@
           "time": "15:00",
           "temp": 2.0,
           "humidity": 45,
-          "wind": 5.1,
-          "feel": -2.5,
+          "wind": 5.4,
+          "feel": -2.6,
           "level": "safe",
           "filled": false
         },
@@ -864,17 +846,17 @@
           "time": "16:00",
           "temp": 1.0,
           "humidity": 45,
-          "wind": 4.9,
-          "feel": -3.6,
+          "wind": 5.2,
+          "feel": -3.8,
           "level": "safe",
           "filled": false
         },
         {
           "time": "17:00",
           "temp": -1.0,
-          "humidity": 50,
-          "wind": 4.1,
-          "feel": -5.6,
+          "humidity": 45,
+          "wind": 4.6,
+          "feel": -5.9,
           "level": "safe",
           "filled": false
         },
@@ -882,8 +864,8 @@
           "time": "18:00",
           "temp": -3.0,
           "humidity": 50,
-          "wind": 4.2,
-          "feel": -8.1,
+          "wind": 4.6,
+          "feel": -8.4,
           "level": "safe",
           "filled": false
         }
@@ -1011,7 +993,7 @@
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": -9.5,
+        "peak_feel": -9.9,
         "peak_time": "19:00"
       },
       "hourly": [
@@ -1019,8 +1001,8 @@
           "time": "15:00",
           "temp": 2.0,
           "humidity": 45,
-          "wind": 5.1,
-          "feel": -2.5,
+          "wind": 5.4,
+          "feel": -2.6,
           "level": "safe",
           "filled": false
         },
@@ -1028,17 +1010,17 @@
           "time": "16:00",
           "temp": 1.0,
           "humidity": 45,
-          "wind": 4.9,
-          "feel": -3.6,
+          "wind": 5.2,
+          "feel": -3.8,
           "level": "safe",
           "filled": false
         },
         {
           "time": "17:00",
           "temp": -1.0,
-          "humidity": 50,
-          "wind": 4.1,
-          "feel": -5.6,
+          "humidity": 45,
+          "wind": 4.6,
+          "feel": -5.9,
           "level": "safe",
           "filled": false
         },
@@ -1046,8 +1028,8 @@
           "time": "18:00",
           "temp": -3.0,
           "humidity": 50,
-          "wind": 4.2,
-          "feel": -8.1,
+          "wind": 4.6,
+          "feel": -8.4,
           "level": "safe",
           "filled": false
         },
@@ -1055,8 +1037,8 @@
           "time": "19:00",
           "temp": -4.0,
           "humidity": 50,
-          "wind": 4.4,
-          "feel": -9.5,
+          "wind": 4.9,
+          "feel": -9.9,
           "level": "safe",
           "filled": false
         }
@@ -1184,16 +1166,16 @@
       "actual_audience": null,
       "risk": {
         "level": "caution",
-        "peak_feel": -15.8,
+        "peak_feel": -16.6,
         "peak_time": "11:00"
       },
       "hourly": [
         {
           "time": "11:00",
           "temp": -10.0,
-          "humidity": 45,
-          "wind": 3.2,
-          "feel": -15.8,
+          "humidity": 40,
+          "wind": 4.0,
+          "feel": -16.6,
           "level": "caution",
           "filled": false
         },
@@ -1201,8 +1183,8 @@
           "time": "12:00",
           "temp": -9.0,
           "humidity": 40,
-          "wind": 3.4,
-          "feel": -14.8,
+          "wind": 4.2,
+          "feel": -15.5,
           "level": "caution",
           "filled": false
         },
@@ -1210,8 +1192,8 @@
           "time": "13:00",
           "temp": -8.0,
           "humidity": 35,
-          "wind": 3.8,
-          "feel": -14.0,
+          "wind": 4.5,
+          "feel": -14.6,
           "level": "caution",
           "filled": false
         },
@@ -1219,8 +1201,8 @@
           "time": "14:00",
           "temp": -7.0,
           "humidity": 35,
-          "wind": 3.8,
-          "feel": -12.7,
+          "wind": 4.5,
+          "feel": -13.3,
           "level": "caution",
           "filled": false
         },
@@ -1228,8 +1210,8 @@
           "time": "15:00",
           "temp": -7.0,
           "humidity": 35,
-          "wind": 3.8,
-          "feel": -12.7,
+          "wind": 4.4,
+          "feel": -13.2,
           "level": "caution",
           "filled": false
         }
@@ -1357,7 +1339,7 @@
       "actual_audience": null,
       "risk": {
         "level": "caution",
-        "peak_feel": -14.0,
+        "peak_feel": -14.6,
         "peak_time": "13:00"
       },
       "hourly": [
@@ -1365,8 +1347,8 @@
           "time": "13:00",
           "temp": -8.0,
           "humidity": 35,
-          "wind": 3.8,
-          "feel": -14.0,
+          "wind": 4.5,
+          "feel": -14.6,
           "level": "caution",
           "filled": false
         },
@@ -1374,8 +1356,8 @@
           "time": "14:00",
           "temp": -7.0,
           "humidity": 35,
-          "wind": 3.8,
-          "feel": -12.7,
+          "wind": 4.5,
+          "feel": -13.3,
           "level": "caution",
           "filled": false
         },
@@ -1383,17 +1365,17 @@
           "time": "15:00",
           "temp": -7.0,
           "humidity": 35,
-          "wind": 3.8,
-          "feel": -12.7,
+          "wind": 4.4,
+          "feel": -13.2,
           "level": "caution",
           "filled": false
         },
         {
           "time": "16:00",
           "temp": -7.0,
-          "humidity": 40,
-          "wind": 3.4,
-          "feel": -12.3,
+          "humidity": 35,
+          "wind": 4.0,
+          "feel": -12.9,
           "level": "caution",
           "filled": false
         },
@@ -1401,8 +1383,8 @@
           "time": "17:00",
           "temp": -7.0,
           "humidity": 40,
-          "wind": 2.5,
-          "feel": -11.3,
+          "wind": 2.8,
+          "feel": -11.7,
           "level": "caution",
           "filled": false
         }
@@ -1530,7 +1512,7 @@
       "actual_audience": null,
       "risk": {
         "level": "caution",
-        "peak_feel": -14.0,
+        "peak_feel": -14.6,
         "peak_time": "13:00"
       },
       "hourly": [
@@ -1538,8 +1520,8 @@
           "time": "13:00",
           "temp": -8.0,
           "humidity": 35,
-          "wind": 3.8,
-          "feel": -14.0,
+          "wind": 4.5,
+          "feel": -14.6,
           "level": "caution",
           "filled": false
         },
@@ -1547,8 +1529,8 @@
           "time": "14:00",
           "temp": -7.0,
           "humidity": 35,
-          "wind": 3.8,
-          "feel": -12.7,
+          "wind": 4.5,
+          "feel": -13.3,
           "level": "caution",
           "filled": false
         },
@@ -1556,17 +1538,17 @@
           "time": "15:00",
           "temp": -7.0,
           "humidity": 35,
-          "wind": 3.8,
-          "feel": -12.7,
+          "wind": 4.4,
+          "feel": -13.2,
           "level": "caution",
           "filled": false
         },
         {
           "time": "16:00",
           "temp": -7.0,
-          "humidity": 40,
-          "wind": 3.4,
-          "feel": -12.3,
+          "humidity": 35,
+          "wind": 4.0,
+          "feel": -12.9,
           "level": "caution",
           "filled": false
         },
@@ -1574,8 +1556,8 @@
           "time": "17:00",
           "temp": -7.0,
           "humidity": 40,
-          "wind": 2.5,
-          "feel": -11.3,
+          "wind": 2.8,
+          "feel": -11.7,
           "level": "caution",
           "filled": false
         }
@@ -1703,7 +1685,7 @@
       "actual_audience": null,
       "risk": {
         "level": "caution",
-        "peak_feel": -12.7,
+        "peak_feel": -13.3,
         "peak_time": "14:00"
       },
       "hourly": [
@@ -1711,8 +1693,8 @@
           "time": "14:00",
           "temp": -7.0,
           "humidity": 35,
-          "wind": 3.8,
-          "feel": -12.7,
+          "wind": 4.5,
+          "feel": -13.3,
           "level": "caution",
           "filled": false
         },
@@ -1720,17 +1702,17 @@
           "time": "15:00",
           "temp": -7.0,
           "humidity": 35,
-          "wind": 3.8,
-          "feel": -12.7,
+          "wind": 4.4,
+          "feel": -13.2,
           "level": "caution",
           "filled": false
         },
         {
           "time": "16:00",
           "temp": -7.0,
-          "humidity": 40,
-          "wind": 3.4,
-          "feel": -12.3,
+          "humidity": 35,
+          "wind": 4.0,
+          "feel": -12.9,
           "level": "caution",
           "filled": false
         },
@@ -1738,17 +1720,17 @@
           "time": "17:00",
           "temp": -7.0,
           "humidity": 40,
-          "wind": 2.5,
-          "feel": -11.3,
+          "wind": 2.8,
+          "feel": -11.7,
           "level": "caution",
           "filled": false
         },
         {
           "time": "18:00",
-          "temp": -7.0,
+          "temp": -8.0,
           "humidity": 45,
-          "wind": 2.3,
-          "feel": -11.1,
+          "wind": 2.8,
+          "feel": -12.9,
           "level": "caution",
           "filled": false
         }
@@ -1872,62 +1854,62 @@
       "data_status": "ok",
       "expected_audience": 1200,
       "scale": "small",
-      "exposed_people": 0,
+      "exposed_people": 1200,
       "actual_audience": null,
       "risk": {
-        "level": "safe",
-        "peak_feel": -7.7,
+        "level": "caution",
+        "peak_feel": -10.3,
         "peak_time": "10:00"
       },
       "hourly": [
         {
           "time": "10:00",
-          "temp": -7.7,
-          "humidity": 48,
-          "wind": 1.0,
-          "feel": -7.7,
-          "level": "safe",
-          "filled": true
+          "temp": -7.0,
+          "humidity": 50,
+          "wind": 1.8,
+          "feel": -10.3,
+          "level": "caution",
+          "filled": false
         },
         {
           "time": "11:00",
-          "temp": -6.3,
-          "humidity": 47,
-          "wind": 1.0,
-          "feel": -6.3,
-          "level": "safe",
-          "filled": true
+          "temp": -6.0,
+          "humidity": 50,
+          "wind": 2.5,
+          "feel": -10.2,
+          "level": "caution",
+          "filled": false
         },
         {
           "time": "12:00",
           "temp": -5.0,
-          "humidity": 45,
-          "wind": 1.0,
-          "feel": -5.0,
+          "humidity": 55,
+          "wind": 3.1,
+          "feel": -9.6,
           "level": "safe",
           "filled": false
         },
         {
           "time": "13:00",
           "temp": -4.0,
-          "humidity": 48,
-          "wind": 1.0,
-          "feel": -4.0,
+          "humidity": 55,
+          "wind": 3.6,
+          "feel": -8.9,
           "level": "safe",
-          "filled": true
+          "filled": false
         },
         {
           "time": "14:00",
           "temp": -3.0,
-          "humidity": 52,
-          "wind": 1.0,
-          "feel": -3.0,
+          "humidity": 60,
+          "wind": 3.9,
+          "feel": -7.9,
           "level": "safe",
-          "filled": true
+          "filled": false
         }
       ],
       "parking_full_eta": "13:00",
-      "recommended_arrival": "10:00",
+      "recommended_arrival": "12:30",
       "facilities": [
         {
           "type": "음수대",
@@ -2049,54 +2031,54 @@
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": -5.0,
+        "peak_feel": -9.6,
         "peak_time": "12:00"
       },
       "hourly": [
         {
           "time": "12:00",
           "temp": -5.0,
-          "humidity": 45,
-          "wind": 1.0,
-          "feel": -5.0,
+          "humidity": 55,
+          "wind": 3.1,
+          "feel": -9.6,
           "level": "safe",
           "filled": false
         },
         {
           "time": "13:00",
           "temp": -4.0,
-          "humidity": 48,
-          "wind": 1.0,
-          "feel": -4.0,
+          "humidity": 55,
+          "wind": 3.6,
+          "feel": -8.9,
           "level": "safe",
-          "filled": true
+          "filled": false
         },
         {
           "time": "14:00",
           "temp": -3.0,
-          "humidity": 52,
-          "wind": 1.0,
-          "feel": -3.0,
+          "humidity": 60,
+          "wind": 3.9,
+          "feel": -7.9,
           "level": "safe",
-          "filled": true
+          "filled": false
         },
         {
           "time": "15:00",
           "temp": -2.0,
-          "humidity": 55,
-          "wind": 1.0,
-          "feel": -2.0,
+          "humidity": 60,
+          "wind": 3.6,
+          "feel": -6.4,
           "level": "safe",
           "filled": false
         },
         {
           "time": "16:00",
-          "temp": -2.3,
-          "humidity": 62,
-          "wind": 1.0,
-          "feel": -2.3,
+          "temp": -1.0,
+          "humidity": 65,
+          "wind": 2.1,
+          "feel": -3.8,
           "level": "safe",
-          "filled": true
+          "filled": false
         }
       ],
       "parking_full_eta": "13:00",
@@ -2222,54 +2204,54 @@
       "actual_audience": null,
       "risk": {
         "level": "safe",
-        "peak_feel": -4.0,
+        "peak_feel": -8.9,
         "peak_time": "13:00"
       },
       "hourly": [
         {
           "time": "13:00",
           "temp": -4.0,
-          "humidity": 48,
-          "wind": 1.0,
-          "feel": -4.0,
+          "humidity": 55,
+          "wind": 3.6,
+          "feel": -8.9,
           "level": "safe",
-          "filled": true
+          "filled": false
         },
         {
           "time": "14:00",
           "temp": -3.0,
-          "humidity": 52,
-          "wind": 1.0,
-          "feel": -3.0,
+          "humidity": 60,
+          "wind": 3.9,
+          "feel": -7.9,
           "level": "safe",
-          "filled": true
+          "filled": false
         },
         {
           "time": "15:00",
           "temp": -2.0,
-          "humidity": 55,
-          "wind": 1.0,
-          "feel": -2.0,
+          "humidity": 60,
+          "wind": 3.6,
+          "feel": -6.4,
           "level": "safe",
           "filled": false
         },
         {
           "time": "16:00",
-          "temp": -2.3,
-          "humidity": 62,
-          "wind": 1.0,
-          "feel": -2.3,
+          "temp": -1.0,
+          "humidity": 65,
+          "wind": 2.1,
+          "feel": -3.8,
           "level": "safe",
-          "filled": true
+          "filled": false
         },
         {
           "time": "17:00",
-          "temp": -2.7,
-          "humidity": 68,
-          "wind": 1.0,
-          "feel": -2.7,
+          "temp": -1.0,
+          "humidity": 65,
+          "wind": 2.4,
+          "feel": -4.1,
           "level": "safe",
-          "filled": true
+          "filled": false
         }
       ],
       "parking_full_eta": "13:00",
